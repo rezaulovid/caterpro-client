@@ -9,6 +9,8 @@ export interface AuthUser {
   name: string
   email: string
   image?: string | null
+  /** Optional phone number captured at registration (BetterAuth additional field). */
+  phone?: string | null
   /** BetterAuth admin-plugin role: `admin`, `catering_manager` or `customer`. */
   role?: string | null
 }

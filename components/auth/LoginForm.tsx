@@ -12,15 +12,22 @@ import { useRouter } from "next/navigation"
 import {
   ArrowRight,
   CircleAlert,
-  Eye,
-  EyeOff,
   LoaderCircle,
-  LockKeyhole,
   Mail,
   ShieldCheck,
 } from "lucide-react"
 
 import { GoogleIcon } from "@/components/auth/GoogleIcon"
+import { PasswordField } from "@/components/auth/PasswordField"
+import {
+  authDividerClassName,
+  authFieldClassName,
+  authFieldErrorClassName,
+  authGoogleButtonClassName,
+  authLabelClassName,
+  authLinkClassName,
+  authPrimaryButtonClassName,
+} from "@/components/auth/form-styles"
 import {
   loginContent,
   REMEMBERED_EMAIL_STORAGE_KEY,
@@ -33,24 +40,16 @@ import {
   getSignInErrorMessage,
 } from "@/lib/auth-errors"
 import { getRoleHomePath } from "@/lib/auth-roles"
+import { validateEmailAddress } from "@/lib/auth-validation"
 import { cn } from "@/lib/utils"
 
 const { form } = loginContent
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 type PendingAction = "email" | "google" | null
 
 interface FieldErrors {
   email?: string
   password?: string
-}
-
-function validateEmail(value: string): string | undefined {
-  const trimmed = value.trim()
-  if (!trimmed) return "Please enter your email address."
-  if (!EMAIL_PATTERN.test(trimmed)) return "Please enter a valid email address."
-  return undefined
 }
 
 function validatePassword(value: string): string | undefined {
@@ -71,27 +70,6 @@ function persistRememberedEmail(email: string, remember: boolean) {
     // email is a convenience only, so failure is intentionally ignored.
   }
 }
-
-const fieldClassName = cn(
-  "h-12 w-full rounded-xl border border-brand-border bg-brand-cream/70 text-[15px] text-brand-ink",
-  "shadow-[inset_0_1px_2px_rgba(23,63,53,0.04)] outline-none",
-  "transition-[border-color,background-color,box-shadow] duration-200 ease-out",
-  "placeholder:text-brand-muted/80",
-  "hover:border-brand-green/30",
-  "focus:border-brand-green focus:bg-white focus:ring-4 focus:ring-brand-green/15",
-  "disabled:cursor-not-allowed disabled:opacity-65",
-  "aria-invalid:border-brand-terracotta aria-invalid:bg-brand-terracotta/5 aria-invalid:hover:border-brand-terracotta aria-invalid:focus:border-brand-terracotta aria-invalid:focus:ring-brand-terracotta/15",
-  "motion-reduce:transition-none"
-)
-
-const labelClassName =
-  "mb-2 block text-[13px] font-semibold tracking-[0.01em] text-brand-ink"
-
-const fieldErrorClassName =
-  "mt-2 flex items-start gap-1.5 text-[13px] leading-snug font-medium text-brand-ink"
-
-const linkClassName =
-  "rounded-sm font-semibold text-brand-terracotta-dark underline-offset-4 transition-colors duration-200 hover:text-brand-green hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green motion-reduce:transition-none"
 
 export interface LoginFormProps {
   /** Google sign-in is only offered when the server has OAuth credentials. */
@@ -156,7 +134,7 @@ export function LoginForm({ googleEnabled, initialError }: LoginFormProps) {
     // Don't flag an empty field merely because focus moved through it; the
     // required error is shown on submit. Typed-but-invalid emails are caught here.
     if (!email.trim()) return
-    setErrors((previous) => ({ ...previous, email: validateEmail(email) }))
+    setErrors((previous) => ({ ...previous, email: validateEmailAddress(email) }))
   }
 
   const handlePasswordChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -175,7 +153,7 @@ export function LoginForm({ googleEnabled, initialError }: LoginFormProps) {
 
     const normalizedEmail = email.trim()
     const nextErrors: FieldErrors = {
-      email: validateEmail(normalizedEmail),
+      email: validateEmailAddress(normalizedEmail),
       password: validatePassword(password),
     }
 
@@ -301,7 +279,7 @@ export function LoginForm({ googleEnabled, initialError }: LoginFormProps) {
           <div className="space-y-4 sm:space-y-5">
             {/* Email address */}
             <div>
-              <label htmlFor="login-email" className={labelClassName}>
+              <label htmlFor="login-email" className={authLabelClassName}>
                 {form.emailLabel}
               </label>
               <div className="relative">
@@ -326,11 +304,11 @@ export function LoginForm({ googleEnabled, initialError }: LoginFormProps) {
                   required
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={errors.email ? "login-email-error" : undefined}
-                  className={cn(fieldClassName, "pr-4 pl-11")}
+                  className={cn(authFieldClassName, "pr-4 pl-11")}
                 />
               </div>
               {errors.email && (
-                <p id="login-email-error" className={fieldErrorClassName}>
+                <p id="login-email-error" className={authFieldErrorClassName}>
                   <CircleAlert
                     aria-hidden="true"
                     className="mt-px size-3.5 shrink-0 text-brand-terracotta-dark"
@@ -341,62 +319,23 @@ export function LoginForm({ googleEnabled, initialError }: LoginFormProps) {
             </div>
 
             {/* Password */}
-            <div>
-              <label htmlFor="login-password" className={labelClassName}>
-                {form.passwordLabel}
-              </label>
-              <div className="relative">
-                <LockKeyhole
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-brand-muted"
-                />
-                <input
-                  ref={passwordRef}
-                  id="login-password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder={form.passwordPlaceholder}
-                  value={password}
-                  onChange={handlePasswordChange}
-                  onBlur={handlePasswordBlur}
-                  disabled={isBusy}
-                  required
-                  aria-invalid={Boolean(errors.password)}
-                  aria-describedby={
-                    errors.password ? "login-password-error" : undefined
-                  }
-                  className={cn(fieldClassName, "pr-12 pl-11")}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((visible) => !visible)}
-                  disabled={isBusy}
-                  aria-label={
-                    showPassword ? form.hidePasswordLabel : form.showPasswordLabel
-                  }
-                  aria-pressed={showPassword}
-                  aria-controls="login-password"
-                  title={showPassword ? form.hidePasswordLabel : form.showPasswordLabel}
-                  className="absolute top-1/2 right-1.5 inline-flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-brand-muted transition-colors duration-200 hover:bg-brand-green/10 hover:text-brand-green focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-green disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none"
-                >
-                  {showPassword ? (
-                    <EyeOff aria-hidden="true" className="size-[18px]" />
-                  ) : (
-                    <Eye aria-hidden="true" className="size-[18px]" />
-                  )}
-                </button>
-              </div>
-              {errors.password && (
-                <p id="login-password-error" className={fieldErrorClassName}>
-                  <CircleAlert
-                    aria-hidden="true"
-                    className="mt-px size-3.5 shrink-0 text-brand-terracotta-dark"
-                  />
-                  <span>{errors.password}</span>
-                </p>
-              )}
-            </div>
+            <PasswordField
+              id="login-password"
+              name="password"
+              label={form.passwordLabel}
+              placeholder={form.passwordPlaceholder}
+              autoComplete="current-password"
+              value={password}
+              onChange={handlePasswordChange}
+              onBlur={handlePasswordBlur}
+              disabled={isBusy}
+              error={errors.password}
+              inputRef={passwordRef}
+              showPassword={showPassword}
+              onToggleVisibility={() => setShowPassword((visible) => !visible)}
+              showLabel={form.showPasswordLabel}
+              hideLabel={form.hidePasswordLabel}
+            />
           </div>
 
           {/* Remember me + forgot password */}
@@ -419,7 +358,7 @@ export function LoginForm({ googleEnabled, initialError }: LoginFormProps) {
 
             <Link
               href={routes.forgotPassword}
-              className={cn(linkClassName, "py-1 text-sm")}
+              className={cn(authLinkClassName, "py-1 text-sm")}
             >
               {form.forgotPasswordLabel}
             </Link>
@@ -429,16 +368,7 @@ export function LoginForm({ googleEnabled, initialError }: LoginFormProps) {
             type="submit"
             disabled={isBusy}
             aria-busy={isEmailPending}
-            className={cn(
-              "group/cta mt-6 inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-6 sm:mt-7",
-              "bg-brand-green text-[15px] font-semibold tracking-[0.01em] text-white",
-              "shadow-[0_14px_28px_-16px_rgba(23,63,53,0.85)]",
-              "transition-[background-color,box-shadow,transform,opacity] duration-200 ease-out",
-              "hover:bg-brand-green-dark active:translate-y-px",
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green",
-              "disabled:cursor-wait disabled:opacity-80 disabled:active:translate-y-0 disabled:hover:bg-brand-green",
-              "motion-reduce:transition-none"
-            )}
+            className={cn(authPrimaryButtonClassName, "mt-6 sm:mt-7")}
           >
             {isEmailPending ? (
               <>
@@ -459,7 +389,7 @@ export function LoginForm({ googleEnabled, initialError }: LoginFormProps) {
             )}
           </button>
 
-          <div className="my-5 flex items-center gap-3.5 sm:my-6">
+          <div className={authDividerClassName}>
             <span aria-hidden="true" className="h-px flex-1 bg-brand-border" />
             <span className="text-xs font-medium tracking-[0.02em] text-brand-muted">
               {form.dividerLabel}
@@ -473,16 +403,7 @@ export function LoginForm({ googleEnabled, initialError }: LoginFormProps) {
             disabled={isBusy || !googleEnabled}
             aria-busy={isGooglePending}
             aria-describedby={!googleEnabled ? "google-unavailable-note" : undefined}
-            className={cn(
-              "inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border border-brand-green/20 bg-white px-6",
-              "text-[15px] font-semibold text-brand-ink",
-              "shadow-[0_10px_24px_-20px_rgba(23,63,53,0.6)]",
-              "transition-[border-color,background-color,transform,opacity] duration-200 ease-out",
-              "hover:border-brand-green/40 hover:bg-brand-cream/70 active:translate-y-px",
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green",
-              "disabled:cursor-not-allowed disabled:opacity-60 disabled:active:translate-y-0 disabled:hover:border-brand-green/20 disabled:hover:bg-white",
-              "motion-reduce:transition-none"
-            )}
+            className={authGoogleButtonClassName}
           >
             {isGooglePending ? (
               <LoaderCircle
@@ -519,7 +440,7 @@ export function LoginForm({ googleEnabled, initialError }: LoginFormProps) {
         <div className="mt-6 border-t border-brand-border/80 pt-5 sm:mt-7 sm:pt-6">
           <p className="text-center text-sm text-brand-ink/75">
             {form.registerPrompt}{" "}
-            <Link href={routes.register} className={linkClassName}>
+            <Link href={routes.register} className={authLinkClassName}>
               {form.registerLabel}
             </Link>
           </p>
