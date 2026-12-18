@@ -4,9 +4,25 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* CaterPro brand design tokens */
+@theme {
+    --color-brand-green: #173f35;
+    --color-brand-green-dark: #12382f;
+    --color-brand-cream: #f6f0e5;
+    --color-brand-terracotta: #d97745;
+    --color-brand-terracotta-dark: #c4663a;
+    --color-brand-terracotta-light: #f0a47b;
+    --color-brand-ink: #24352f;
+    --color-brand-muted: #777f79;
+    --color-brand-border: #e8e3d9;
+    --color-brand-danger-light: #ffc9b0;
+    --color-brand-success-light: #cdebd4;
+}
+
 @theme inline {
-    --font-heading: var(--font-sans);
-    --font-sans: var(--font-sans);
+    --font-heading: var(--font-playfair), "Iowan Old Style", Georgia, serif;
+    --font-display: var(--font-playfair), "Iowan Old Style", Georgia, serif;
+    --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -126,4 +142,107 @@
   html {
     @apply font-sans;
     }
+}
+
+/* ---------------------------------------------------------------------------
+   CaterPro homepage motion, reveal & hero bleed utilities
+   --------------------------------------------------------------------------- */
+
+@keyframes caterpro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes caterpro-image-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(1.015);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.hero-rise {
+  animation: caterpro-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-reveal {
+  animation: caterpro-image-reveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Lets the hero photograph bleed from the 1200px container to the viewport edge. */
+@media (min-width: 1024px) {
+  .hero-media-bleed {
+    width: calc(100% + max(1.75rem, (100vw - 1200px) / 2 + 1.75rem));
+  }
+}
+
+@media (min-width: 1280px) {
+  .hero-media-bleed {
+    width: calc(100% + max(2rem, (100vw - 1200px) / 2 + 2rem));
+  }
+}
+
+/*
+ * Scroll-linked section reveal built on CSS view timelines, so no JavaScript
+ * ships for it. Browsers without support simply show the content immediately.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes caterpro-section-reveal {
+      from {
+        opacity: 0;
+        transform: translateY(22px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .reveal-on-scroll {
+      animation: caterpro-section-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  html:focus-within {
+    scroll-padding-top: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-rise,
+  .hero-reveal,
+  .reveal-on-scroll {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
