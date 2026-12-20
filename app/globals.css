@@ -17,6 +17,26 @@
     --color-brand-border: #e8e3d9;
     --color-brand-danger-light: #ffc9b0;
     --color-brand-success-light: #cdebd4;
+
+    /* CaterPro Admin Dashboard palette */
+    --color-admin-forest: #064e3b;
+    --color-admin-forest-dark: #0b3d2e;
+    --color-admin-forest-deep: #052e23;
+    --color-admin-forest-soft: #e7f0ec;
+    --color-admin-cream: #faf5eb;
+    --color-admin-ivory: #fffefa;
+    --color-admin-surface: #f6f3ed;
+    --color-admin-orange: #d97736;
+    --color-admin-orange-dark: #c2652a;
+    --color-admin-orange-soft: #fbeee2;
+    --color-admin-ink: #172b25;
+    --color-admin-muted: #64746b;
+    --color-admin-line: #e9e5da;
+    --color-admin-success: #168653;
+    --color-admin-warning: #e69a32;
+    --color-admin-danger: #dc4c4c;
+    --shadow-admin-card: 0 1px 2px rgba(23, 43, 37, 0.04), 0 12px 32px -24px rgba(23, 43, 37, 0.28);
+    --shadow-admin-pop: 0 24px 60px -24px rgba(23, 43, 37, 0.45);
 }
 
 @theme inline {
@@ -244,5 +264,51 @@
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   CaterPro Admin Dashboard utilities
+   --------------------------------------------------------------------------- */
+
+/* Slim, subtle scrollbars inside admin panels and the mobile drawer. */
+.admin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 107, 0.35) transparent;
+}
+
+.admin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.admin-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: rgba(100, 116, 107, 0.35);
+}
+
+.admin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Soft fade used when admin panels load real data. */
+@keyframes admin-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-fade-in {
+  animation: admin-fade-in 0.28s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-fade-in {
+    animation: none !important;
   }
 }

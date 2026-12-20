@@ -1,6 +1,6 @@
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
-import { admin } from "better-auth/plugins";
+import { admin, jwt } from "better-auth/plugins";
 import { createAccessControl } from "better-auth/plugins/access";
 import { defaultStatements } from "better-auth/plugins/admin/access";
 import { MongoClient } from "mongodb";
@@ -16,10 +16,23 @@ import {
   validatePhoneNumber,
 } from "@/lib/auth-validation";
 
-const client = new MongoClient(
-  process.env.MONGODB_URI ?? "mongodb://localhost:27017/database"
-);
-const db = client.db(process.env.MONGODB_DB ?? "caterpro");
+
+const uri = process.env.MONGODB_URI;
+
+if (!uri) {
+  throw new Error("Missing MONGODB_URI environment variable");
+}
+
+const client = new MongoClient(uri, {
+  maxPoolSize: 10,
+});
+
+const clientPromise = client.connect();
+
+const db = (await clientPromise).db("caterpro");
+
+
+
 
 /**
  * CaterPro access control, stored on the BetterAuth `user.role` field by the
@@ -173,5 +186,8 @@ export const auth = betterAuth({
       adminRoles: ["admin"],
       roles,
     }),
+    // Issues short-lived JWTs (and a JWKS endpoint at /api/auth/jwks) so the
+    // Express API can verify requests. Tokens are minted server-side only.
+    jwt(),
   ],
 });

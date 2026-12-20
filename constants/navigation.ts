@@ -43,7 +43,7 @@ export const routes = {
  * Destinations are always server-side constants — never user-supplied URLs.
  */
 export const roleHomeRoutes: Record<UserRole, string> = {
-  admin: "/admin/dashboard",
+  admin: "/dashboard/admin",
   catering_manager: "/manager/dashboard",
   customer: routes.dashboard,
 }

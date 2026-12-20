@@ -47,7 +47,10 @@ function FooterHeading({
 
 function FooterLinkColumn({ group }: { group: FooterLinkGroup }) {
   return (
-    <div className="min-w-0 lg:px-3 xl:px-5">
+    <div
+      id="contact-information"
+      className="min-w-0 scroll-mt-24 lg:px-3 xl:px-5"
+    >
       <FooterHeading>{group.title}</FooterHeading>
       <ul className="mt-2.5 space-y-0.5 sm:mt-5 sm:space-y-3">
         {group.links.map((link) => (

@@ -1,0 +1,7 @@
+export { AboutCTA } from "./AboutCTA"
+export { AboutHero } from "./AboutHero"
+export { MissionVision } from "./MissionVision"
+export { OurStory } from "./OurStory"
+export { OurValues } from "./OurValues"
+export { PlatformBenefits } from "./PlatformBenefits"
+export { WhyChooseUs } from "./WhyChooseUs"
