@@ -9,6 +9,9 @@ import { getGoogleSignInErrorMessage } from "@/lib/auth-errors"
 import { getRoleHomePath } from "@/lib/auth-roles"
 import { getExistingSession } from "@/lib/auth-session"
 
+// Rendered per request: the page reads the visitor's session and provider config.
+export const dynamic = "force-dynamic"
+
 export const metadata: Metadata = {
   title: loginContent.meta.title,
   description: loginContent.meta.description,
