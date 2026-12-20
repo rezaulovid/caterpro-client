@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Mail, MapPin, Phone } from "lucide-react"
+import { Clock3, Mail, MapPin, Phone } from "lucide-react"
 
 import { Container } from "@/components/shared/Container"
 import { Logo } from "@/components/shared/Logo"
@@ -20,6 +20,7 @@ const contactIcons = {
   email: Mail,
   phone: Phone,
   address: MapPin,
+  hours: Clock3,
 } as const
 
 // Extra vertical padding below `sm` gives each link a ~40px touch target.
@@ -47,10 +48,7 @@ function FooterHeading({
 
 function FooterLinkColumn({ group }: { group: FooterLinkGroup }) {
   return (
-    <div
-      id="contact-information"
-      className="min-w-0 scroll-mt-24 lg:px-3 xl:px-5"
-    >
+    <div className="min-w-0 lg:px-3 xl:px-5">
       <FooterHeading>{group.title}</FooterHeading>
       <ul className="mt-2.5 space-y-0.5 sm:mt-5 sm:space-y-3">
         {group.links.map((link) => (

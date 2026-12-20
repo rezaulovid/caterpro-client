@@ -303,6 +303,7 @@ export function ProfileImageUpload({
               size="sm"
               loading={processing}
               disabled={busy}
+              aria-describedby={statusId}
               onClick={() => inputRef.current?.click()}
             >
               {processing ? null : value ? (

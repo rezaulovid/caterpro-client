@@ -5,7 +5,6 @@ import { Container } from "@/components/shared/Container"
 import { routes } from "@/constants/navigation"
 
 const packagesHref = `${routes.home}#featured-packages-heading`
-const contactHref = `${routes.home}#contact-information`
 
 export function AboutCTA() {
   return (
@@ -49,7 +48,7 @@ export function AboutCTA() {
                 />
               </ActionLink>
               <ActionLink
-                href={contactHref}
+                href={routes.contact}
                 variant="outline"
                 size="lg"
                 className="w-full border-white/45 text-white hover:border-white hover:bg-white/10 hover:text-white focus-visible:outline-white sm:w-auto"

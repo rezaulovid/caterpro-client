@@ -41,8 +41,9 @@ export interface SocialLink {
 
 /** A row in the footer contact column. `href` makes the value actionable. */
 export interface ContactDetail {
-  id: "email" | "phone" | "address"
+  id: "email" | "phone" | "address" | "hours"
   label: string
   value: string
   href?: string
+  isPlaceholder: boolean
 }

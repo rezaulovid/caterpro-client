@@ -125,28 +125,31 @@ export const footerContent = {
   newsletterDescription: "Get the latest updates and offers.",
 } as const
 
-/**
- * Placeholder contact details — replace with CaterPro's real information
- * before launch. `.example` is a reserved TLD, so nothing here can reach a
- * real inbox or phone line.
- */
+/** Replace these placeholders only after verified business details are available. */
 export const contactDetails: ContactDetail[] = [
   {
     id: "email",
-    label: "Email",
-    value: "info@caterpro.example",
-    href: "mailto:info@caterpro.example",
+    label: "Email Support",
+    value: "Not configured yet",
+    isPlaceholder: true,
   },
   {
     id: "phone",
-    label: "Phone",
-    value: "+1 (555) 010-0199",
-    href: "tel:+15550100199",
+    label: "Phone Support",
+    value: "Not configured yet",
+    isPlaceholder: true,
   },
   {
     id: "address",
-    label: "Address",
-    value: "123 Example Street, Your City, Your Country",
+    label: "Office Address",
+    value: "Not configured yet",
+    isPlaceholder: true,
+  },
+  {
+    id: "hours",
+    label: "Business Hours",
+    value: "Not configured yet",
+    isPlaceholder: true,
   },
 ]
 

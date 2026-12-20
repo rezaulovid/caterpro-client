@@ -7,6 +7,7 @@ import { AdminButton } from "@/components/admin/ui/Button"
 import { StatusBadge } from "@/components/admin/ui/StatusBadge"
 import { getRoleTone } from "@/constants/admin"
 import { formatDate, getRoleLabel } from "@/lib/admin-format"
+import { cn } from "@/lib/utils"
 import type { AdminProfile } from "@/types/admin"
 
 export interface ProfileOverviewDraft {
@@ -44,10 +45,10 @@ export function ProfileOverview({
   return (
     <section
       aria-label="Profile overview"
-      className={
-        "overflow-hidden rounded-2xl border border-admin-line bg-admin-ivory shadow-admin-card " +
-        (className ?? "")
-      }
+      className={cn(
+        "overflow-hidden rounded-2xl border border-admin-line bg-admin-ivory shadow-admin-card",
+        className
+      )}
     >
       <div className="relative h-28 overflow-hidden bg-admin-forest-dark">
         <div
