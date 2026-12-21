@@ -7,16 +7,25 @@ import {
 } from "@/lib/api"
 import type {
   CateringServicePackage,
+  PackageCatalogueFilters,
+  PackageCatalogueResult,
   PublicServiceCategory,
+  PublicServiceCategoriesResult,
   ServiceMenuItem,
   ServicePackagesResult,
 } from "@/types/catering-services"
 
 const PAGE_SIZE = 100
+const CATALOGUE_PAGE_SIZE = 12
 
 interface ApiList {
   items: unknown[]
-  totalPages: number
+  pagination: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
 }
 
 function readApiList(payload: unknown, resource: string): ApiList {
@@ -25,14 +34,35 @@ function readApiList(payload: unknown, resource: string): ApiList {
   }
 
   const pagination = isRecord(payload.pagination) ? payload.pagination : null
+  const reportedPage = pagination ? readNumber(pagination, ["page"]) : null
+  const reportedLimit = pagination ? readNumber(pagination, ["limit"]) : null
+  const reportedTotal = pagination ? readNumber(pagination, ["total"]) : null
   const reportedPages = pagination ? readNumber(pagination, ["totalPages"]) : null
 
   return {
     items: payload.data,
-    totalPages:
-      reportedPages !== null && Number.isInteger(reportedPages) && reportedPages > 0
-        ? reportedPages
-        : 1,
+    pagination: {
+      page:
+        reportedPage !== null && Number.isInteger(reportedPage) && reportedPage > 0
+          ? reportedPage
+          : 1,
+      limit:
+        reportedLimit !== null && Number.isInteger(reportedLimit) && reportedLimit > 0
+          ? reportedLimit
+          : payload.data.length,
+      total:
+        reportedTotal !== null && Number.isInteger(reportedTotal) && reportedTotal >= 0
+          ? reportedTotal
+          : payload.data.length,
+      totalPages:
+        reportedPages !== null &&
+        Number.isInteger(reportedPages) &&
+        reportedPages >= 0
+          ? reportedPages
+          : payload.data.length > 0
+            ? 1
+            : 0,
+    },
   }
 }
 
@@ -83,6 +113,7 @@ function normalizePackage(value: unknown): CateringServicePackage | null {
   const id = readString(value, ["id", "_id"])
   const name = readString(value, ["name"])
   const categorySlug = readString(value, ["categorySlug"])
+  const category = readString(value, ["category"])
   const image = readString(value, ["image"])
   const pricePerPerson = readNumber(value, ["pricePerPerson"])
   const minimumGuests = readNumber(value, ["minimumGuests"])
@@ -106,6 +137,7 @@ function normalizePackage(value: unknown): CateringServicePackage | null {
     id,
     name,
     description: readString(value, ["description"]) ?? "",
+    category: category ?? categorySlug,
     categorySlug,
     image: resolveApiImageUrl(image),
     imageAlt: readString(value, ["imageAlt"]) ?? `${name} catering package`,
@@ -113,6 +145,35 @@ function normalizePackage(value: unknown): CateringServicePackage | null {
     minimumGuests,
     menuItems,
     additionalInfo: readString(value, ["additionalInfo"]) ?? "",
+  }
+}
+
+export async function getPublicServiceCategories(): Promise<PublicServiceCategoriesResult> {
+  if (!getApiBaseUrl()) {
+    return {
+      ok: false,
+      error:
+        "Catering categories are unavailable because the catering service is not configured.",
+    }
+  }
+
+  try {
+    const payload = await apiGet("/api/categories")
+    const { items } = readApiList(payload, "categories")
+    const data = items
+      .map(normalizeCategory)
+      .filter(
+        (category): category is PublicServiceCategory =>
+          category !== null && category.isActive
+      )
+
+    return { ok: true, data }
+  } catch (error) {
+    console.error("[catering-services] Failed to load categories:", error)
+    return {
+      ok: false,
+      error: "We couldn't load catering categories right now. Please try again.",
+    }
   }
 }
 
@@ -172,7 +233,7 @@ export async function getPublicServicePackages(
       })
       const payload = await apiGet(`/api/packages?${query.toString()}`)
       const result = readApiList(payload, "packages")
-      totalPages = result.totalPages
+      totalPages = result.pagination.totalPages
 
       for (const item of result.items) {
         const cateringPackage = normalizePackage(item)
@@ -189,6 +250,56 @@ export async function getPublicServicePackages(
       ok: false,
       error:
         "We couldn't load packages for this service right now. Please try again later.",
+    }
+  }
+}
+
+export async function getPublicPackageCatalogue(
+  filters: PackageCatalogueFilters
+): Promise<PackageCatalogueResult> {
+  if (!getApiBaseUrl()) {
+    return {
+      ok: false,
+      error:
+        "Live packages are temporarily unavailable because the catering service is not configured.",
+    }
+  }
+
+  try {
+    const query = new URLSearchParams({
+      page: String(filters.page ?? 1),
+      limit: String(CATALOGUE_PAGE_SIZE),
+      sort: filters.sort ?? "newest",
+    })
+    if (filters.search) query.set("search", filters.search)
+    if (filters.category) query.set("category", filters.category)
+    if (filters.minPrice !== undefined) {
+      query.set("minPrice", String(filters.minPrice))
+    }
+    if (filters.maxPrice !== undefined) {
+      query.set("maxPrice", String(filters.maxPrice))
+    }
+
+    const payload = await apiGet(`/api/packages?${query.toString()}`)
+    const result = readApiList(payload, "packages")
+    const data = result.items
+      .map(normalizePackage)
+      .filter(
+        (cateringPackage): cateringPackage is CateringServicePackage =>
+          cateringPackage !== null
+      )
+
+    return {
+      ok: true,
+      data,
+      pagination: result.pagination,
+    }
+  } catch (error) {
+    console.error("[catering-services] Failed to load package catalogue:", error)
+    return {
+      ok: false,
+      error:
+        "We couldn't load catering packages right now. Please try again later.",
     }
   }
 }

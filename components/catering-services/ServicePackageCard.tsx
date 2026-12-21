@@ -24,6 +24,9 @@ export function ServicePackageCard({
       />
 
       <div className="flex flex-1 flex-col p-5">
+        <p className="text-[10px] font-bold tracking-[0.13em] text-brand-terracotta-dark uppercase">
+          {cateringPackage.category}
+        </p>
         <h3 className="font-display text-xl leading-snug font-semibold text-brand-ink">
           {cateringPackage.name}
         </h3>

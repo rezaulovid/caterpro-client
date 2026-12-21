@@ -58,6 +58,7 @@ export interface CateringServicePackage {
   id: string
   name: string
   description: string
+  category: string
   categorySlug: string
   image: string
   imageAlt: string
@@ -79,4 +80,34 @@ export interface PublicServiceCategory {
 
 export type ServicePackagesResult =
   | { ok: true; data: CateringServicePackage[] }
+  | { ok: false; error: string }
+
+export type PackageCatalogueSort = "newest" | "price-asc" | "price-desc"
+
+export interface PackageCatalogueFilters {
+  search?: string
+  category?: string
+  minPrice?: number
+  maxPrice?: number
+  sort?: PackageCatalogueSort
+  page?: number
+}
+
+export interface PackageCataloguePagination {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
+export type PackageCatalogueResult =
+  | {
+      ok: true
+      data: CateringServicePackage[]
+      pagination: PackageCataloguePagination
+    }
+  | { ok: false; error: string }
+
+export type PublicServiceCategoriesResult =
+  | { ok: true; data: PublicServiceCategory[] }
   | { ok: false; error: string }
