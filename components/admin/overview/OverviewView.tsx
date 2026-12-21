@@ -5,8 +5,14 @@ import { useState } from "react"
 import { buildQueryString, getErrorMessage } from "@/lib/admin-api"
 import { useAdminQuery } from "@/hooks/use-admin-api"
 import { setManagerApproval } from "@/services/admin/admin.service"
-import type { AdminManager, AdminOverview } from "@/types/admin"
+import type {
+  AdminBooking,
+  AdminListEnvelope,
+  AdminManager,
+  AdminOverview,
+} from "@/types/admin"
 
+import { AwaitingPaymentsPanel } from "../analytics/AwaitingPaymentsPanel"
 import { BookingStatusPanel } from "../shared/BookingStatusPanel"
 import { PopularPackagesPanel } from "../shared/PopularPackagesPanel"
 import { RevenueComparisonPanel } from "../shared/RevenueComparisonPanel"
@@ -26,6 +32,14 @@ export function OverviewView() {
 
   const path = `/overview${buildQueryString({ months })}`
   const { data, error, isLoading, refresh } = useAdminQuery<AdminOverview>(path)
+  const awaitingPaymentsQuery = useAdminQuery<
+    AdminListEnvelope<AdminBooking>
+  >("/awaiting-payments?page=1&limit=5", { raw: true })
+
+  function refreshAll() {
+    refresh()
+    awaitingPaymentsQuery.refresh()
+  }
 
   async function handleApprove(manager: AdminManager) {
     if (approvingId) return
@@ -54,8 +68,8 @@ export function OverviewView() {
       <OverviewWelcome
         months={months}
         onMonthsChange={setMonths}
-        onRefresh={refresh}
-        refreshing={isLoading}
+        onRefresh={refreshAll}
+        refreshing={isLoading || awaitingPaymentsQuery.isLoading}
       />
 
       {isLoading && !data ? (
@@ -102,6 +116,22 @@ export function OverviewView() {
             />
             <QuickActionsPanel />
           </div>
+
+          {awaitingPaymentsQuery.isLoading &&
+          !awaitingPaymentsQuery.data ? (
+            <Skeleton className="h-[320px] rounded-2xl" />
+          ) : awaitingPaymentsQuery.error &&
+            !awaitingPaymentsQuery.data ? (
+            <ErrorState
+              title="We couldn’t load completed bookings awaiting payment"
+              message={awaitingPaymentsQuery.error}
+              onRetry={awaitingPaymentsQuery.refresh}
+            />
+          ) : awaitingPaymentsQuery.data ? (
+            <AwaitingPaymentsPanel
+              bookings={awaitingPaymentsQuery.data.data}
+            />
+          ) : null}
 
           <RecentBookingsPanel bookings={data.recentBookings} />
         </div>

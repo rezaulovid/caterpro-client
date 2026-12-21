@@ -3,6 +3,7 @@
 import { CalendarRange, RefreshCw } from "lucide-react"
 
 import { ADMIN_RANGE_OPTIONS } from "@/constants/admin"
+import { useAdminUser } from "@/components/admin/ui/AdminUserContext"
 import { cn } from "@/lib/utils"
 
 import { AdminButton } from "../ui/Button"
@@ -22,14 +23,16 @@ export function OverviewWelcome({
   onRefresh,
   refreshing = false,
 }: OverviewWelcomeProps) {
+  const user = useAdminUser()
+
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
         <p className="text-[11px] font-bold tracking-[0.18em] text-admin-orange uppercase">
-          Dashboard overview
+          Admin Dashboard
         </p>
         <h1 className="mt-1 font-display text-[1.9rem] leading-tight font-semibold tracking-[-0.01em] text-admin-ink sm:text-[2.35rem]">
-          Welcome back, Admin!
+          Welcome back, {user.name}!
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-admin-muted">
           Here’s what’s happening across CaterPro — customers, catering

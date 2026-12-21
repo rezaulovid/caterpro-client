@@ -1,12 +1,9 @@
 import {
-  BarChart3,
   CalendarCheck,
   ChefHat,
   LayoutDashboard,
   Package,
-  Settings,
   Tags,
-  UserRound,
   UsersRound,
   Wallet,
   type LucideIcon,
@@ -44,87 +41,62 @@ export interface AdminNavItem {
   description: string
 }
 
-/** Primary sidebar navigation, in the order approved in the design. */
+/** The seven primary sections required for the admin workspace. */
 export const adminNavItems: readonly AdminNavItem[] = [
   {
     id: "overview",
-    label: "Dashboard",
+    label: "Overview",
     href: adminRoutes.overview,
     icon: LayoutDashboard,
     description: "Platform overview",
   },
   {
-    id: "analytics",
-    label: "Analytics",
-    href: adminRoutes.analytics,
-    icon: BarChart3,
-    description: "Revenue and booking insights",
-  },
-  {
     id: "managers",
-    label: "Managers",
+    label: "Manage Managers",
     href: adminRoutes.managers,
     icon: ChefHat,
     description: "Review catering managers",
   },
   {
     id: "customers",
-    label: "Customers",
+    label: "Manage Customers",
     href: adminRoutes.customers,
     icon: UsersRound,
     description: "Manage customer accounts",
   },
   {
     id: "packages",
-    label: "Packages",
+    label: "Manage Packages",
     href: adminRoutes.packages,
     icon: Package,
     description: "Moderate catering packages",
   },
   {
     id: "categories",
-    label: "Categories",
+    label: "Manage Categories",
     href: adminRoutes.categories,
     icon: Tags,
     description: "Organise package categories",
   },
   {
     id: "bookings",
-    label: "Bookings",
+    label: "Manage Bookings",
     href: adminRoutes.bookings,
     icon: CalendarCheck,
     description: "Monitor every booking",
   },
   {
     id: "transactions",
-    label: "Transactions",
+    label: "Manage Transactions",
     href: adminRoutes.transactions,
     icon: Wallet,
     description: "Track payments and revenue",
-  },
-  {
-    id: "settings",
-    label: "Settings",
-    href: adminRoutes.settings,
-    icon: Settings,
-    description: "Account and security",
-  },
-  {
-    id: "profile",
-    label: "Profile",
-    href: adminRoutes.profile,
-    icon: UserRound,
-    description: "Your administrator profile",
   },
 ] as const
 
 export const adminBrand = {
   name: "CaterPro",
-  tagline: "Serve Better, Celebrate More.",
-  promoTitle: "Premium Catering for Every Occasion",
-  promoDescription:
-    "Curated menus and trusted partners for weddings, corporate events and every celebration.",
-  promoAction: "View Packages",
+  tagline: "Exceptional Catering. Unforgettable Moments.",
   copyright: `© ${new Date().getFullYear()} CaterPro. All rights reserved.`,
 } as const
 
@@ -217,11 +189,11 @@ export function getPackageStatusTone(status: string): StatusTone {
 
 /** Colour-blind-friendly series colours for booking-status charts. */
 export const BOOKING_STATUS_COLORS: Record<string, string> = {
-  Pending: "#e69a32",
+  Pending: "#d58a58",
   Confirmed: "#2f7f6f",
   Preparation: "#4a7fb5",
   "In Progress": "#8b6fc7",
-  Completed: "#064e3b",
+  Completed: "#193d32",
   Rejected: "#dc4c4c",
   Cancelled: "#9aa59f",
 }

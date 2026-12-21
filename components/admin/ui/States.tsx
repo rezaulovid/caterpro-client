@@ -10,10 +10,17 @@ import { cn } from "@/lib/utils"
 
 import { AdminButton } from "./Button"
 
-export function Skeleton({ className }: { className?: string }) {
+export function Skeleton({
+  className,
+  style,
+}: {
+  className?: string
+  style?: React.CSSProperties
+}) {
   return (
     <div
       aria-hidden="true"
+      style={style}
       className={cn("animate-pulse rounded-lg bg-admin-line/60", className)}
     />
   )

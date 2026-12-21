@@ -153,7 +153,7 @@ export function MonthlyTrendChart({
                 y={top}
                 width={Math.max(groupWidth - 2, 2)}
                 height={plotHeight}
-                fill="#064e3b"
+                fill="#193d32"
                 fillOpacity={0.045}
                 rx={6}
               />
@@ -171,7 +171,7 @@ export function MonthlyTrendChart({
                     width={barWidth}
                     height={Math.max(bookingsHeight, point.bookings > 0 ? 2 : 0)}
                     rx={3}
-                    fill="#064e3b"
+                    fill="#193d32"
                     opacity={activeIndex === null || activeIndex === index ? 1 : 0.45}
                   />
                   <rect
@@ -180,7 +180,7 @@ export function MonthlyTrendChart({
                     width={barWidth}
                     height={Math.max(completedHeight, point.completed > 0 ? 2 : 0)}
                     rx={3}
-                    fill="#d97736"
+                    fill="#d58a58"
                     opacity={activeIndex === null || activeIndex === index ? 1 : 0.45}
                   />
                   {index % labelStep === 0 || index === points.length - 1 ? (

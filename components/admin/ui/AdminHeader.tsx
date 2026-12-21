@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import { useCallback, useRef, useState, type FormEvent } from "react"
 import {
   Bell,
@@ -9,18 +9,18 @@ import {
   CheckCheck,
   ChefHat,
   ChevronDown,
+  LayoutDashboard,
   LogOut,
   Menu,
   Package,
   Search,
-  Settings,
   UserRound,
   UsersRound,
   Wallet,
   type LucideIcon,
 } from "lucide-react"
 
-import { adminRoutes } from "@/constants/admin"
+import { adminNavItems, adminRoutes } from "@/constants/admin"
 import { useAdminLogout } from "@/hooks/use-admin-logout"
 import { useAdminQuery } from "@/hooks/use-admin-api"
 import { useClickOutside } from "@/hooks/use-click-outside"
@@ -102,9 +102,21 @@ export interface AdminHeaderProps {
  * centre with unread badge and the administrator profile menu with logout.
  */
 export function AdminHeader({ user, onOpenMobile }: AdminHeaderProps) {
+  const pathname = usePathname()
   const router = useRouter()
   const { toast } = useToast()
   const { logout, pending: logoutPending } = useAdminLogout()
+  const currentSection =
+    pathname === adminRoutes.profile
+      ? "Profile"
+      : pathname === adminRoutes.analytics
+        ? "Analytics"
+        : pathname === adminRoutes.settings
+          ? "Settings"
+          : (adminNavItems.find(
+              (item) =>
+                pathname === item.href || pathname.startsWith(`${item.href}/`)
+            )?.label ?? "Overview")
 
   /* ----------------------------- Quick search ---------------------------- */
   const [searchValue, setSearchValue] = useState("")
@@ -204,6 +216,28 @@ export function AdminHeader({ user, onOpenMobile }: AdminHeaderProps) {
         >
           <Menu aria-hidden="true" className="size-5" />
         </button>
+
+        <div className="min-w-0 max-w-[132px] shrink-0 sm:max-w-[180px]">
+          <p className="truncate text-[12px] font-semibold text-admin-ink sm:text-[13px]">
+            Admin Dashboard
+          </p>
+          <nav aria-label="Breadcrumb" className="hidden text-[10px] text-admin-muted sm:block">
+            <ol className="flex min-w-0 items-center gap-1">
+              <li>
+                <Link
+                  href={adminRoutes.overview}
+                  className="rounded-sm hover:text-admin-forest focus-visible:outline-2 focus-visible:outline-admin-forest"
+                >
+                  Dashboard
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="truncate font-medium text-admin-ink">
+                {currentSection}
+              </li>
+            </ol>
+          </nav>
+        </div>
 
         {/* Quick search */}
         <div
@@ -496,22 +530,22 @@ export function AdminHeader({ user, onOpenMobile }: AdminHeaderProps) {
                 </div>
                 <div className="my-1 h-px bg-admin-line" />
                 <Link
+                  href={adminRoutes.overview}
+                  role="menuitem"
+                  onClick={() => setProfileOpen(false)}
+                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-admin-ink transition-colors hover:bg-admin-cream focus-visible:bg-admin-cream focus-visible:outline-none"
+                >
+                  <LayoutDashboard aria-hidden="true" className="size-4 text-admin-muted" />
+                  Dashboard
+                </Link>
+                <Link
                   href={adminRoutes.profile}
                   role="menuitem"
                   onClick={() => setProfileOpen(false)}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-admin-ink transition-colors hover:bg-admin-cream focus-visible:bg-admin-cream focus-visible:outline-none"
                 >
                   <UserRound aria-hidden="true" className="size-4 text-admin-muted" />
-                  My Profile
-                </Link>
-                <Link
-                  href={adminRoutes.settings}
-                  role="menuitem"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-admin-ink transition-colors hover:bg-admin-cream focus-visible:bg-admin-cream focus-visible:outline-none"
-                >
-                  <Settings aria-hidden="true" className="size-4 text-admin-muted" />
-                  Account Settings
+                  Profile
                 </Link>
                 <div className="my-1 h-px bg-admin-line" />
                 <button

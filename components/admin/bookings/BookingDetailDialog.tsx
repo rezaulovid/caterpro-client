@@ -1,6 +1,8 @@
 "use client"
 
+import { useState } from "react"
 import {
+  AlertCircle,
   AlertTriangle,
   CalendarClock,
   Check,
@@ -27,15 +29,27 @@ import {
   formatTaka,
 } from "@/lib/admin-format"
 import { cn } from "@/lib/utils"
-import type { AdminBooking, BookingStatus } from "@/types/admin"
+import {
+  createBookingIssue,
+  updateBookingIssue,
+} from "@/services/admin/admin.service"
+import type {
+  AdminBooking,
+  BookingIssueStatus,
+  BookingIssueType,
+  BookingStatus,
+} from "@/types/admin"
+import { getErrorMessage } from "@/lib/admin-api"
 
 import { AdminButton } from "../ui/Button"
+import { FormField, Select, Textarea } from "../ui/Field"
 import { DetailEmpty, DetailGrid, DetailItem } from "../ui/Detail"
 import { InfoNotice } from "../ui/FilterBar"
 import { Modal } from "../ui/Modal"
 import { EmptyState, ErrorState, Skeleton } from "../ui/States"
 import { StatusBadge } from "../ui/StatusBadge"
 import { Thumbnail } from "../ui/Thumbnail"
+import { useToast } from "../ui/Toast"
 
 export interface BookingDetailDialogProps {
   bookingId: string | null
@@ -150,9 +164,79 @@ export function BookingDetailDialog({
   onOpenChange,
 }: BookingDetailDialogProps) {
   const open = bookingId !== null
-  const { data, error, isLoading, refresh } = useAdminQuery<AdminBooking>(
+  const { toast } = useToast()
+  const { data, error, isLoading, refresh, setData } = useAdminQuery<AdminBooking>(
     bookingId ? `/bookings/${encodeURIComponent(bookingId)}` : null
   )
+  const [issueType, setIssueType] = useState<BookingIssueType>("other")
+  const [issueDescription, setIssueDescription] = useState("")
+  const [issuePending, setIssuePending] = useState(false)
+  const [issueActionPending, setIssueActionPending] = useState<string | null>(null)
+
+  async function handleCreateIssue() {
+    if (!data || issuePending) return
+    const description = issueDescription.trim()
+    if (description.length < 3) {
+      toast({
+        title: "Issue description required",
+        description: "Enter at least 3 characters describing the issue.",
+        variant: "error",
+      })
+      return
+    }
+
+    setIssuePending(true)
+    try {
+      const updated = await createBookingIssue(data.id, {
+        type: issueType,
+        description,
+      })
+      setData(updated)
+      setIssueDescription("")
+      toast({
+        title: "Booking issue recorded",
+        description: "The moderation record was added to this booking.",
+        variant: "success",
+      })
+    } catch (caught) {
+      toast({
+        title: "Couldn’t record booking issue",
+        description: getErrorMessage(caught),
+        variant: "error",
+      })
+    } finally {
+      setIssuePending(false)
+    }
+  }
+
+  async function handleUpdateIssue(
+    issueId: string,
+    status: BookingIssueStatus,
+    resolutionNote?: string
+  ) {
+    if (!data || issueActionPending) return
+    setIssueActionPending(issueId)
+    try {
+      const updated = await updateBookingIssue(data.id, issueId, {
+        status,
+        resolutionNote,
+      })
+      setData(updated)
+      toast({
+        title: status === "resolved" ? "Issue resolved" : "Issue updated",
+        description: `The issue is now ${status}.`,
+        variant: "success",
+      })
+    } catch (caught) {
+      toast({
+        title: "Couldn’t update booking issue",
+        description: getErrorMessage(caught),
+        variant: "error",
+      })
+    } finally {
+      setIssueActionPending(null)
+    }
+  }
 
   return (
     <Modal
@@ -431,6 +515,144 @@ export function BookingDetailDialog({
                 </p>
               </div>
             )}
+          </div>
+
+          {/* Booking issue moderation */}
+          <div className="space-y-3">
+            <SectionHeading
+              title="Reported issues & fraud checks"
+              icon={AlertCircle}
+              count={data.issues?.length ?? 0}
+            />
+            <div className="rounded-2xl border border-admin-line p-4">
+              {data.issues?.length ? (
+                <ul className="mb-4 space-y-2">
+                  {data.issues.map((issue) => {
+                    const pending = issueActionPending === issue.id
+                    const resolved =
+                      issue.status === "resolved" ||
+                      issue.status === "dismissed"
+                    return (
+                      <li
+                        key={issue.id}
+                        className="rounded-xl border border-admin-line/80 bg-admin-cream/25 px-3.5 py-3"
+                      >
+                        <div className="flex flex-wrap items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="text-[13px] font-semibold text-admin-ink">
+                              {issue.type.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase())}
+                            </p>
+                            <p className="mt-1 text-xs leading-relaxed whitespace-pre-line text-admin-muted">
+                              {issue.description}
+                            </p>
+                          </div>
+                          <StatusBadge
+                            tone={
+                              issue.status === "resolved"
+                                ? "success"
+                                : issue.status === "dismissed"
+                                  ? "neutral"
+                                  : issue.status === "investigating"
+                                    ? "orange"
+                                    : "warning"
+                            }
+                            dot
+                          >
+                            {issue.status.replace(/\b\w/g, (letter) => letter.toUpperCase())}
+                          </StatusBadge>
+                        </div>
+                        {issue.resolutionNote ? (
+                          <p className="mt-2 border-t border-admin-line pt-2 text-[11.5px] text-admin-muted">
+                            Resolution: {issue.resolutionNote}
+                          </p>
+                        ) : null}
+                        {!resolved ? (
+                          <div className="mt-3 flex flex-wrap justify-end gap-2">
+                            {issue.status !== "investigating" ? (
+                              <AdminButton
+                                variant="secondary"
+                                size="sm"
+                                loading={pending}
+                                onClick={() =>
+                                  void handleUpdateIssue(issue.id, "investigating")
+                                }
+                              >
+                                Investigate
+                              </AdminButton>
+                            ) : null}
+                            <AdminButton
+                              variant="danger-soft"
+                              size="sm"
+                              loading={pending}
+                              onClick={() =>
+                                void handleUpdateIssue(issue.id, "dismissed")
+                              }
+                            >
+                              Dismiss
+                            </AdminButton>
+                            <AdminButton
+                              variant="success-soft"
+                              size="sm"
+                              loading={pending}
+                              onClick={() =>
+                                void handleUpdateIssue(
+                                  issue.id,
+                                  "resolved",
+                                  "Reviewed and resolved by an administrator."
+                                )
+                              }
+                            >
+                              Resolve
+                            </AdminButton>
+                          </div>
+                        ) : null}
+                      </li>
+                    )
+                  })}
+                </ul>
+              ) : (
+                <p className="mb-4 text-xs leading-relaxed text-admin-muted">
+                  No issues or fraud flags have been recorded for this booking.
+                </p>
+              )}
+
+              <div className="grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
+                <FormField label="Issue type" htmlFor="booking-issue-type">
+                  <Select
+                    id="booking-issue-type"
+                    value={issueType}
+                    onChange={(event) =>
+                      setIssueType(event.target.value as BookingIssueType)
+                    }
+                  >
+                    <option value="customer_complaint">Customer complaint</option>
+                    <option value="manager_complaint">Manager complaint</option>
+                    <option value="fraud">Suspected fraud</option>
+                    <option value="payment">Payment issue</option>
+                    <option value="other">Other</option>
+                  </Select>
+                </FormField>
+                <FormField label="Issue description" htmlFor="booking-issue-description">
+                  <Textarea
+                    id="booking-issue-description"
+                    value={issueDescription}
+                    maxLength={2000}
+                    onChange={(event) => setIssueDescription(event.target.value)}
+                    placeholder="Describe the report or suspicious activity..."
+                  />
+                </FormField>
+              </div>
+              <div className="mt-3 flex justify-end">
+                <AdminButton
+                  variant="danger"
+                  size="sm"
+                  loading={issuePending}
+                  onClick={() => void handleCreateIssue()}
+                >
+                  Record issue
+                </AdminButton>
+              </div>
+            </div>
           </div>
 
           {/* Status history */}

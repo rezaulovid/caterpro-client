@@ -19,24 +19,24 @@
     --color-brand-success-light: #cdebd4;
 
     /* CaterPro Admin Dashboard palette */
-    --color-admin-forest: #064e3b;
-    --color-admin-forest-dark: #0b3d2e;
-    --color-admin-forest-deep: #052e23;
-    --color-admin-forest-soft: #e7f0ec;
-    --color-admin-cream: #faf5eb;
-    --color-admin-ivory: #fffefa;
-    --color-admin-surface: #f6f3ed;
-    --color-admin-orange: #d97736;
-    --color-admin-orange-dark: #c2652a;
-    --color-admin-orange-soft: #fbeee2;
-    --color-admin-ink: #172b25;
+    --color-admin-forest: #193d32;
+    --color-admin-forest-dark: #164638;
+    --color-admin-forest-deep: #102b23;
+    --color-admin-forest-soft: #e8eee9;
+    --color-admin-cream: #f7f3e9;
+    --color-admin-ivory: #ffffff;
+    --color-admin-surface: #f7f3e9;
+    --color-admin-orange: #d58a58;
+    --color-admin-orange-dark: #bd7444;
+    --color-admin-orange-soft: #f6e9df;
+    --color-admin-ink: #26352f;
     --color-admin-muted: #64746b;
     --color-admin-line: #e9e5da;
     --color-admin-success: #168653;
     --color-admin-warning: #e69a32;
     --color-admin-danger: #dc4c4c;
-    --shadow-admin-card: 0 1px 2px rgba(23, 43, 37, 0.04), 0 12px 32px -24px rgba(23, 43, 37, 0.28);
-    --shadow-admin-pop: 0 24px 60px -24px rgba(23, 43, 37, 0.45);
+    --shadow-admin-card: 0 1px 2px rgba(38, 53, 47, 0.04), 0 12px 32px -24px rgba(38, 53, 47, 0.28);
+    --shadow-admin-pop: 0 24px 60px -24px rgba(38, 53, 47, 0.45);
 }
 
 @theme inline {

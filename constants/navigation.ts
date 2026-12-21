@@ -44,8 +44,8 @@ export const routes = {
  */
 export const roleHomeRoutes: Record<UserRole, string> = {
   admin: "/dashboard/admin",
-  catering_manager: "/manager/dashboard",
-  customer: routes.dashboard,
+  catering_manager: "/dashboard/manager",
+  customer: "/dashboard/customer",
 }
 
 /** Builds a `/packages` URL, optionally filtered by occasion category. */

@@ -26,7 +26,7 @@ export function OverviewStats({ overview }: OverviewStatsProps) {
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
       <StatCard
-        label="Total Customers"
+        label="Total Registered Customers"
         value={formatNumber(overview.totalCustomers)}
         icon={UsersRound}
         tone="blue"

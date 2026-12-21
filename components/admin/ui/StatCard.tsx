@@ -22,11 +22,11 @@ export interface StatCardProps {
 const TONE_STYLES = {
   forest: {
     icon: "bg-admin-forest-soft text-admin-forest",
-    line: "#064e3b",
+    line: "#193d32",
   },
   orange: {
     icon: "bg-admin-orange-soft text-admin-orange",
-    line: "#d97736",
+    line: "#d58a58",
   },
   gold: {
     icon: "bg-[#fbf1dc] text-[#b07a1e]",

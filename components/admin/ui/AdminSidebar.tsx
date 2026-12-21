@@ -3,11 +3,11 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
+  ArrowUpRight,
   ChevronsLeft,
   ChevronsRight,
   ChefHat,
   LogOut,
-  Sparkles,
 } from "lucide-react"
 
 import {
@@ -33,9 +33,8 @@ export interface AdminSidebarPanelProps {
 }
 
 /**
- * Forest-green sidebar content: brand mark + tagline, navigation with an
- * orange active indicator, logout, promo card and copyright. Shared by the
- * collapsible desktop rail and the mobile drawer.
+ * Forest-green sidebar content shared by the collapsible desktop rail and
+ * mobile drawer.
  */
 export function AdminSidebarPanel({
   collapsed = false,
@@ -130,7 +129,7 @@ export function AdminSidebarPanel({
                     "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-admin-orange/80",
                     !showLabels && "justify-center px-0",
                     active
-                      ? "bg-[#125c47] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                      ? "bg-admin-forest-dark text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
                       : "text-[#c3d7cd] hover:bg-white/[0.06] hover:text-white"
                   )}
                 >
@@ -162,10 +161,22 @@ export function AdminSidebarPanel({
 
       <div
         className={cn(
-          "border-t border-white/10 px-3 py-3",
+          "space-y-1 border-t border-white/10 px-3 py-3",
           !showLabels && "px-2.5"
         )}
       >
+        <Link
+          href="/"
+          onClick={onNavigate}
+          title={showLabels ? undefined : "Back to Website"}
+          className={cn(
+            "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#c3d7cd] transition-colors hover:bg-white/[0.06] hover:text-white focus-visible:ring-2 focus-visible:ring-admin-orange/80 focus-visible:outline-none",
+            !showLabels && "justify-center px-0"
+          )}
+        >
+          <ArrowUpRight aria-hidden="true" className="size-[18px] shrink-0" />
+          {showLabels ? <span>Back to Website</span> : null}
+        </Link>
         <button
           type="button"
           onClick={() => void logout()}
@@ -182,35 +193,6 @@ export function AdminSidebarPanel({
           ) : null}
         </button>
       </div>
-
-      {showLabels ? (
-        <div className="px-4 pb-5">
-          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0a3a2b] p-4">
-            <span
-              aria-hidden="true"
-              className="inline-flex size-8 items-center justify-center rounded-full bg-admin-orange/20 text-[#f3c19f]"
-            >
-              <Sparkles className="size-4" />
-            </span>
-            <p className="mt-2.5 font-display text-[15px] leading-snug font-semibold text-admin-cream">
-              {adminBrand.promoTitle}
-            </p>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-[#a8c3b7]">
-              {adminBrand.promoDescription}
-            </p>
-            <Link
-              href={adminRoutes.packages}
-              onClick={onNavigate}
-              className="mt-3 inline-flex h-8 items-center justify-center rounded-lg bg-admin-cream px-3 text-[11px] font-bold text-admin-forest transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-cream"
-            >
-              {adminBrand.promoAction}
-            </Link>
-          </div>
-          <p className="mt-3 text-center text-[10px] leading-relaxed text-[#7f9f92]">
-            {adminBrand.copyright}
-          </p>
-        </div>
-      ) : null}
     </div>
   )
 }

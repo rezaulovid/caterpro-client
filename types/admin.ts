@@ -193,6 +193,31 @@ export interface BookingStatusEntry {
   note?: string
 }
 
+export type BookingIssueType =
+  | "customer_complaint"
+  | "manager_complaint"
+  | "fraud"
+  | "payment"
+  | "other"
+
+export type BookingIssueStatus =
+  | "open"
+  | "investigating"
+  | "resolved"
+  | "dismissed"
+
+export interface BookingIssue {
+  id: string
+  type: BookingIssueType
+  description: string
+  status: BookingIssueStatus
+  reportedBy: string
+  createdAt: string
+  updatedAt: string
+  resolvedAt: string | null
+  resolutionNote: string | null
+}
+
 export interface BookingPaymentSummary {
   transactionId: string
   amount: number
@@ -229,6 +254,7 @@ export interface AdminBooking {
   paymentStatus: PaymentStatus
   rejectionReason: string | null
   statusHistory: BookingStatusEntry[]
+  issues?: BookingIssue[]
   allowedActions: {
     canCancel: boolean
     canPay: boolean
@@ -246,6 +272,8 @@ export interface AdminTransaction {
   transactionId: string
   bookingId: string
   bookingNumber: string
+  /** Resolved from the booked package snapshot by the API. */
+  packageName?: string | null
   customer: { id: string; name: string }
   manager: { id: string; name: string }
   amount: number

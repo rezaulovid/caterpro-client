@@ -198,11 +198,11 @@ export function RevenueLineChart({
             />
 
             {/* Current period area + line */}
-            <path d={areaPath} fill="#064e3b" fillOpacity={0.07} />
+            <path d={areaPath} fill="#193d32" fillOpacity={0.07} />
             <path
               d={currentPath}
               fill="none"
-              stroke="#064e3b"
+              stroke="#193d32"
               strokeWidth={2.5}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -237,7 +237,7 @@ export function RevenueLineChart({
                   x2={activeX}
                   y1={top}
                   y2={top + plotHeight}
-                  stroke="#064e3b"
+                  stroke="#193d32"
                   strokeOpacity={0.25}
                   strokeDasharray="3 4"
                 />
@@ -246,15 +246,15 @@ export function RevenueLineChart({
                   cy={yFor(activePoint.previous)}
                   r={3}
                   fill="#b9ae9c"
-                  stroke="#fffefa"
+                  stroke="#ffffff"
                   strokeWidth={1.5}
                 />
                 <circle
                   cx={activeX}
                   cy={activeY}
                   r={4.5}
-                  fill="#064e3b"
-                  stroke="#fffefa"
+                  fill="#193d32"
+                  stroke="#ffffff"
                   strokeWidth={2}
                 />
               </g>
@@ -265,8 +265,8 @@ export function RevenueLineChart({
                   cx={point.x}
                   cy={point.y}
                   r={2.6}
-                  fill="#064e3b"
-                  stroke="#fffefa"
+                  fill="#193d32"
+                  stroke="#ffffff"
                   strokeWidth={1.4}
                 />
               ))

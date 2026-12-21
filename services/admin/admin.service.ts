@@ -7,6 +7,8 @@ import {
 import type {
   AdminAnalytics,
   AdminBooking,
+  BookingIssueStatus,
+  BookingIssueType,
   AdminCategory,
   AdminManager,
   AdminManagerDetail,
@@ -235,6 +237,33 @@ export async function listBookings(
 
 export function getBookingDetail(id: string): Promise<AdminBooking> {
   return adminFetch<AdminBooking>(`/bookings/${encodeURIComponent(id)}`)
+}
+
+export function createBookingIssue(
+  id: string,
+  input: { type: BookingIssueType; description: string }
+): Promise<AdminBooking> {
+  return adminFetch<AdminBooking>(
+    `/bookings/${encodeURIComponent(id)}/issues`,
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    }
+  )
+}
+
+export function updateBookingIssue(
+  id: string,
+  issueId: string,
+  input: { status: BookingIssueStatus; resolutionNote?: string }
+): Promise<AdminBooking> {
+  return adminFetch<AdminBooking>(
+    `/bookings/${encodeURIComponent(id)}/issues/${encodeURIComponent(issueId)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }
+  )
 }
 
 /* -------------------------------------------------------------------------- */

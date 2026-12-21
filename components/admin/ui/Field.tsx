@@ -123,7 +123,7 @@ export function CheckboxField({
       <input
         id={id}
         type="checkbox"
-        className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[#064e3b]"
+        className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[#193d32]"
         {...props}
       />
       <span className="min-w-0">

@@ -45,7 +45,7 @@ export function GrowthPanel({
       label: "New managers",
       hint: "Accounts promoted to manager",
       icon: ChefHat,
-      color: "#d97736",
+      color: "#d58a58",
       iconClass: "bg-admin-orange-soft text-admin-orange",
       points: monthlyNewManagers,
     },

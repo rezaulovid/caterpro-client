@@ -17,7 +17,7 @@ export interface SparklineProps {
  */
 export function Sparkline({
   values,
-  color = "#064e3b",
+  color = "#193d32",
   width = 104,
   height = 36,
   className,
@@ -76,7 +76,7 @@ export function Sparkline({
         opacity={flat ? 0.35 : 1}
       />
       {last && !flat ? (
-        <circle cx={last.x} cy={last.y} r={2.6} fill={color} stroke="#fffefa" strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
+        <circle cx={last.x} cy={last.y} r={2.6} fill={color} stroke="#ffffff" strokeWidth={1.4} vectorEffect="non-scaling-stroke" />
       ) : null}
     </svg>
   )
