@@ -34,6 +34,11 @@ export function customerBookingDetailsRoute(bookingId: string): string {
   return `${customerRoutes.bookings}/${encodeURIComponent(bookingId)}`
 }
 
+/** Builds the secure payment page route for a booking id. */
+export function customerPaymentRoute(bookingId: string): string {
+  return `/payment/${encodeURIComponent(bookingId)}`
+}
+
 export interface CustomerNavItem {
   id: string
   label: string

@@ -52,7 +52,7 @@ export const loginContent = {
     googleLabel: "Continue with Google",
     googleSubmittingLabel: "Connecting to Google…",
     googleUnavailableNote:
-      "Google sign-in isn't configured in this environment yet. Please use your email and password.",
+      "Google sign-in is unavailable because GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are not configured in the Next.js server environment. Configure them and restart the app, or use your email and password.",
     registerPrompt: "Don't have an account?",
     registerLabel: "Register",
     backToHomeLabel: "Back to home",
@@ -108,7 +108,7 @@ export const registerContent = {
     googleLabel: "Continue with Google",
     googleSubmittingLabel: "Connecting to Google…",
     googleUnavailableNote:
-      "Google sign-up isn't configured in this environment yet. Please create your account with the form above.",
+      "Google sign-up is unavailable because GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are not configured in the Next.js server environment. Configure them and restart the app, or create an account with the form above.",
     signInPrompt: "Already have an account?",
     signInLabel: "Sign In",
     backToHomeLabel: "Back to home",

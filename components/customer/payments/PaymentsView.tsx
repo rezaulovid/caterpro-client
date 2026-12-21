@@ -39,6 +39,7 @@ import { Thumbnail } from "@/components/admin/ui/Thumbnail"
 import {
   CUSTOMER_PAYMENT_PAGE_SIZE,
   customerBookingDetailsRoute,
+  customerPaymentRoute,
   customerRoutes,
   getBookingStatusTone,
   getPaymentStatusTone,
@@ -50,7 +51,6 @@ import {
 import { useDebouncedValue } from "@/hooks/use-admin-api"
 import { useCustomerPagination } from "@/hooks/use-customer-pagination"
 import { useCustomerQuery } from "@/hooks/use-customer-api"
-import { useInitiatePayment } from "@/hooks/use-initiate-payment"
 import {
   formatDate,
   formatDateTime,
@@ -82,8 +82,6 @@ interface PaymentsDuePanelProps {
   isLoading: boolean
   error: string | null
   onRetry: () => void
-  payNow: (bookingId: string, bookingNumber?: string) => Promise<void>
-  pendingBookingId: string | null
 }
 
 function PaymentsDuePanel({
@@ -91,8 +89,6 @@ function PaymentsDuePanel({
   isLoading,
   error,
   onRetry,
-  payNow,
-  pendingBookingId,
 }: PaymentsDuePanelProps) {
   return (
     <section
@@ -168,8 +164,10 @@ function PaymentsDuePanel({
         ) : (
           <ul className="space-y-3">
             {bookings.map((booking) => {
-              const isPayingThis = pendingBookingId === booking.id
               const canPay = canPayCustomerBooking(booking)
+              const retryPayment =
+                booking.paymentStatus === "Failed" ||
+                booking.payment?.status === "Failed"
               return (
                 <li
                   key={booking.id}
@@ -225,26 +223,18 @@ function PaymentsDuePanel({
                       View Booking
                     </Link>
                     {canPay ? (
-                      <AdminButton
-                        variant="orange"
-                        size="sm"
-                        loading={isPayingThis}
-                        disabled={
-                          pendingBookingId !== null && !isPayingThis
-                        }
-                        onClick={() =>
-                          void payNow(booking.id, booking.bookingNumber)
-                        }
+                      <Link
+                        href={customerPaymentRoute(booking.id)}
+                        aria-label={`${retryPayment ? "Retry payment" : "Pay now"} for booking ${booking.bookingNumber}`}
+                        className={cn(
+                          adminButtonVariants({
+                            variant: "orange",
+                            size: "sm",
+                          })
+                        )}
                       >
-                        {!isPayingThis ? (
-                          <CreditCard aria-hidden="true" className="size-3.5" />
-                        ) : null}
-                        {isPayingThis
-                          ? "Starting…"
-                          : booking.paymentStatus === "Failed"
-                            ? "Retry Payment"
-                            : "Pay Now"}
-                      </AdminButton>
+                        {retryPayment ? "Retry Payment" : "Pay Now"}
+                      </Link>
                     ) : null}
                   </div>
                 </li>
@@ -279,8 +269,6 @@ export function PaymentsView({ initialSearch = "" }: PaymentsViewProps) {
   const [detailId, setDetailId] = useState<string | null>(null)
 
   const resultsRef = useRef<HTMLDivElement>(null)
-  const { payNow, pendingBookingId } = useInitiatePayment()
-
   // Any filter change produces a new key, which derives page 1 automatically.
   const [page, setPage] = useCustomerPagination(
     `${debouncedSearch}\u0000${statusFilter}\u0000${sort}`
@@ -370,8 +358,6 @@ export function PaymentsView({ initialSearch = "" }: PaymentsViewProps) {
         isLoading={awaitingQuery.isLoading && !awaitingQuery.data}
         error={awaitingQuery.error}
         onRetry={awaitingQuery.refresh}
-        payNow={payNow}
-        pendingBookingId={pendingBookingId}
       />
 
       <FilterToolbar>

@@ -5,7 +5,6 @@ import { useMemo, useRef, useState } from "react"
 import {
   CalendarCheck,
   CalendarX2,
-  CreditCard,
   Eye,
   RotateCcw,
   SearchX,
@@ -39,6 +38,7 @@ import {
   BOOKING_STATUS_OPTIONS,
   CUSTOMER_BOOKING_PAGE_SIZE,
   customerBookingDetailsRoute,
+  customerPaymentRoute,
   customerRoutes,
   getBookingStatusTone,
   getPaymentStatusTone,
@@ -48,7 +48,6 @@ import {
 import { useDebouncedValue } from "@/hooks/use-admin-api"
 import { useCustomerPagination } from "@/hooks/use-customer-pagination"
 import { useCustomerQuery } from "@/hooks/use-customer-api"
-import { useInitiatePayment } from "@/hooks/use-initiate-payment"
 import { formatDate, formatNumber, formatTaka } from "@/lib/admin-format"
 import { buildCustomerQueryString } from "@/lib/customer-api"
 import { getBookingStageLabel } from "@/lib/customer-format"
@@ -87,8 +86,6 @@ export function BookingsView({ initialSearch = "" }: BookingsViewProps) {
     null
   )
   const resultsRef = useRef<HTMLDivElement>(null)
-  const { payNow, pendingBookingId } = useInitiatePayment()
-
   // Any filter change produces a new key, which derives page 1 automatically.
   const [page, setPage] = useCustomerPagination(
     `${debouncedSearch}\u0000${statusFilter}\u0000${paymentFilter}\u0000${sort}`
@@ -322,8 +319,10 @@ export function BookingsView({ initialSearch = "" }: BookingsViewProps) {
               </thead>
               <tbody>
                 {bookings.map((booking) => {
-                  const isPayingThis = pendingBookingId === booking.id
                   const canPay = canPayCustomerBooking(booking)
+                  const retryPayment =
+                    booking.paymentStatus === "Failed" ||
+                    booking.payment?.status === "Failed"
                   return (
                     <tr key={booking.id} className={trClasses}>
                       <td className={tdClasses}>
@@ -405,33 +404,18 @@ export function BookingsView({ initialSearch = "" }: BookingsViewProps) {
                             View
                           </Link>
                           {canPay ? (
-                            <AdminButton
-                              size="sm"
-                              variant="orange"
-                              loading={isPayingThis}
-                              disabled={
-                                pendingBookingId !== null && !isPayingThis
-                              }
-                              onClick={() =>
-                                void payNow(
-                                  booking.id,
-                                  booking.bookingNumber
-                                )
-                              }
-                              aria-label={`${booking.paymentStatus === "Failed" ? "Retry payment" : "Pay now"} for booking ${booking.bookingNumber}`}
+                            <Link
+                              href={customerPaymentRoute(booking.id)}
+                              aria-label={`${retryPayment ? "Retry payment" : "Pay now"} for booking ${booking.bookingNumber}`}
+                              className={cn(
+                                adminButtonVariants({
+                                  size: "sm",
+                                  variant: "orange",
+                                })
+                              )}
                             >
-                              {!isPayingThis ? (
-                                <CreditCard
-                                  aria-hidden="true"
-                                  className="size-3.5"
-                                />
-                              ) : null}
-                              {isPayingThis
-                                ? "Starting…"
-                                : booking.paymentStatus === "Failed"
-                                  ? "Retry Payment"
-                                  : "Pay Now"}
-                            </AdminButton>
+                              {retryPayment ? "Retry Payment" : "Pay Now"}
+                            </Link>
                           ) : null}
                           {booking.allowedActions.canCancel ? (
                             <AdminButton

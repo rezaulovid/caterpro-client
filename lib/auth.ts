@@ -23,6 +23,8 @@ if (!uri) {
   throw new Error("Missing MONGODB_URI environment variable");
 }
 
+const databaseName = process.env.MONGODB_DB?.trim() || "caterpro";
+
 const betterAuthUrl = process.env.BETTER_AUTH_URL?.trim();
 if (!betterAuthUrl) {
   throw new Error("Missing BETTER_AUTH_URL environment variable");
@@ -39,7 +41,7 @@ const client = new MongoClient(uri, {
 
 const clientPromise = client.connect();
 
-const db = (await clientPromise).db("caterpro");
+const db = (await clientPromise).db(databaseName);
 
 
 

@@ -14,7 +14,7 @@ export default function PackagesLoading() {
               <div className="h-5 w-3/4 animate-pulse rounded bg-brand-green/10" />
               <div className="mt-5 h-11 w-52 animate-pulse rounded-full bg-brand-green/10" />
             </div>
-            <div className="aspect-[4/3] animate-pulse rounded-3xl bg-brand-green/10" />
+            <div className="aspect-4/3 animate-pulse rounded-3xl bg-brand-green/10" />
           </div>
         </Container>
       </section>
@@ -25,7 +25,7 @@ export default function PackagesLoading() {
           {Array.from({ length: 6 }, (_, index) => (
             <div
               key={index}
-              className="aspect-[4/5] animate-pulse rounded-2xl bg-brand-green/10"
+              className="aspect-4/5 animate-pulse rounded-2xl bg-brand-green/10"
             />
           ))}
         </div>

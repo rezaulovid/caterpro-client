@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useState } from "react"
+import { useCallback, useRef, useState } from "react"
 
 import { useToast } from "@/components/admin/ui/Toast"
 import { formatTaka } from "@/lib/admin-format"
@@ -16,10 +16,12 @@ import { initiateCustomerPayment } from "@/services/customer/customer.service"
 export function useInitiatePayment() {
   const { toast } = useToast()
   const [pendingBookingId, setPendingBookingId] = useState<string | null>(null)
+  const pendingRef = useRef(false)
 
   const payNow = useCallback(
     async (bookingId: string, bookingNumber?: string) => {
-      if (pendingBookingId) return
+      if (pendingRef.current) return
+      pendingRef.current = true
       setPendingBookingId(bookingId)
       try {
         const result = await initiateCustomerPayment(bookingId)
@@ -36,10 +38,11 @@ export function useInitiatePayment() {
           description: getCustomerErrorMessage(error),
           variant: "error",
         })
+        pendingRef.current = false
         setPendingBookingId(null)
       }
     },
-    [pendingBookingId, toast]
+    [toast]
   )
 
   return {

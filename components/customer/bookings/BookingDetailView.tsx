@@ -44,12 +44,12 @@ import {
 } from "@/components/admin/ui/Table"
 import {
   customerRoutes,
+  customerPaymentRoute,
   getBookingStatusTone,
   getPaymentStatusTone,
   getTransactionStatusTone,
 } from "@/constants/customer"
 import { useCustomerQuery } from "@/hooks/use-customer-api"
-import { useInitiatePayment } from "@/hooks/use-initiate-payment"
 import {
   formatDate,
   formatDateTime,
@@ -212,7 +212,6 @@ export interface BookingDetailViewProps {
  */
 export function BookingDetailView({ bookingId }: BookingDetailViewProps) {
   const [cancelOpen, setCancelOpen] = useState(false)
-  const { payNow, pendingBookingId } = useInitiatePayment()
 
   const bookingQuery = useCustomerQuery<CustomerBooking>(
     `/bookings/${encodeURIComponent(bookingId)}`
@@ -279,8 +278,8 @@ export function BookingDetailView({ bookingId }: BookingDetailViewProps) {
 
   const canPay = canPayCustomerBooking(booking)
   const canCancel = booking.allowedActions.canCancel
-  const isPayingThis = pendingBookingId === booking.id
-  const isPaying = pendingBookingId !== null
+  const retryPayment =
+    booking.paymentStatus === "Failed" || latestPayment?.status === "Failed"
   const paymentNotice = getPaymentNotice(booking, latestTransaction)
   const paymentsInitialLoading =
     paymentsQuery.isLoading && !paymentsQuery.data
@@ -312,24 +311,16 @@ export function BookingDetailView({ bookingId }: BookingDetailViewProps) {
               </AdminButton>
             ) : null}
             {canPay ? (
-              <AdminButton
-                variant="orange"
-                size="md"
-                loading={isPayingThis}
-                disabled={isPaying && !isPayingThis}
-                onClick={() =>
-                  void payNow(booking.id, booking.bookingNumber)
-                }
+              <Link
+                href={customerPaymentRoute(booking.id)}
+                className={cn(
+                  adminButtonVariants({ variant: "orange", size: "md" })
+                )}
+                aria-label={`${retryPayment ? "Retry payment" : "Pay now"} for booking ${booking.bookingNumber}`}
               >
-                {!isPayingThis ? (
-                  <CreditCard aria-hidden="true" className="size-4" />
-                ) : null}
-                {isPayingThis
-                  ? "Starting…"
-                  : booking.paymentStatus === "Failed"
-                    ? "Retry Payment"
-                    : "Pay Now"}
-              </AdminButton>
+                <CreditCard aria-hidden="true" className="size-4" />
+                {retryPayment ? "Retry Payment" : "Pay Now"}
+              </Link>
             ) : null}
           </div>
         }
@@ -699,21 +690,21 @@ export function BookingDetailView({ bookingId }: BookingDetailViewProps) {
             ) : null}
 
             {canPay ? (
-              <AdminButton
-                variant="orange"
-                size="lg"
-                className="mt-4 w-full"
-                loading={isPayingThis}
-                disabled={isPaying && !isPayingThis}
-                onClick={() => void payNow(booking.id, booking.bookingNumber)}
+              <Link
+                href={customerPaymentRoute(booking.id)}
+                className={cn(
+                  adminButtonVariants({
+                    variant: "orange",
+                    size: "lg",
+                  }),
+                  "mt-4 w-full"
+                )}
+                aria-label={`${retryPayment ? "Retry payment" : "Pay now"} for booking ${booking.bookingNumber}`}
               >
-                {!isPayingThis ? (
-                  <CreditCard aria-hidden="true" className="size-4" />
-                ) : null}
-                {isPayingThis
-                  ? "Starting secure payment…"
-                  : `${booking.paymentStatus === "Failed" ? "Retry Payment" : "Pay Now"} · ${formatTaka(booking.totalAmount)}`}
-              </AdminButton>
+                <CreditCard aria-hidden="true" className="size-4" />
+                {retryPayment ? "Retry Payment" : "Pay Now"}{" "}
+                · {formatTaka(booking.totalAmount)}
+              </Link>
             ) : null}
 
             {booking.status !== "Completed" &&
