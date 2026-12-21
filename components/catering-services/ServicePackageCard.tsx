@@ -1,4 +1,5 @@
-import { ChevronDown, UsersRound } from "lucide-react"
+import Link from "next/link"
+import { ArrowRight, UsersRound } from "lucide-react"
 
 import { formatBDT } from "@/lib/utils"
 import type { CateringServicePackage } from "@/types/catering-services"
@@ -73,39 +74,16 @@ export function ServicePackageCard({
           )}
         </div>
 
-        <details className="group/details mt-auto pt-4">
-          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-xl border border-brand-green/25 px-4 py-2.5 text-sm font-semibold text-brand-green outline-none transition-colors hover:bg-brand-green/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green marker:hidden [&::-webkit-details-marker]:hidden">
-            View Details
-            <ChevronDown
-              aria-hidden="true"
-              className="size-4 shrink-0 transition-transform duration-200 group-open/details:rotate-180 motion-reduce:transition-none"
-            />
-          </summary>
-          <div className="mt-3 space-y-3 rounded-xl bg-brand-cream/55 p-4 text-sm leading-relaxed text-brand-muted">
-            {cateringPackage.menuItems.length > 0 ? (
-              <ul className="space-y-2">
-                {cateringPackage.menuItems.map((item) => (
-                  <li key={item.id}>
-                    <span className="font-semibold text-brand-ink">
-                      {item.name}
-                    </span>
-                    <span className="text-xs"> · {item.foodCategory}</span>
-                    {item.description ? (
-                      <p className="mt-0.5 text-xs leading-relaxed">
-                        {item.description}
-                      </p>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {cateringPackage.additionalInfo ? (
-              <p className="border-t border-brand-border/80 pt-3">
-                {cateringPackage.additionalInfo}
-              </p>
-            ) : null}
-          </div>
-        </details>
+        <Link
+          href={`/packages/${encodeURIComponent(cateringPackage.id)}`}
+          className="mt-auto inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-brand-green/25 px-4 py-2.5 text-sm font-semibold text-brand-green outline-none transition-colors hover:bg-brand-green/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+        >
+          View Details
+          <ArrowRight
+            aria-hidden="true"
+            className="size-4 shrink-0"
+          />
+        </Link>
       </div>
     </article>
   )

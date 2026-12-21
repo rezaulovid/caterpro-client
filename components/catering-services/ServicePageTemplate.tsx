@@ -34,7 +34,9 @@ export function ServicePageTemplate({
         title={title}
         description={description}
         image={heroImage}
-        imageAlt={content.heroImage.alt}
+        imageAlt={
+          category?.image ? `${title} catering service` : content.heroImage.alt
+        }
       />
       <ServiceOverview content={content} />
       <ServiceFeatures content={content} />

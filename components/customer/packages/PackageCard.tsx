@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { ArrowRight, Star, Tag, UsersRound } from "lucide-react"
 
 import { AdminButton } from "@/components/admin/ui/Button"
@@ -84,19 +85,29 @@ export function PackageCard({ pkg, onViewDetails }: PackageCardProps) {
               ? `${formatNumber(pkg.menuItems.length)} menu item${pkg.menuItems.length === 1 ? "" : "s"}`
               : "Menu details inside"}
           </span>
-          <AdminButton
-            variant="secondary"
-            size="sm"
-            onClick={() => onViewDetails(pkg)}
-            aria-label={`View details for ${pkg.name}`}
-            className="group/btn"
-          >
-            View Details
-            <ArrowRight
-              aria-hidden="true"
-              className="size-3.5 transition-transform group-hover/btn:translate-x-0.5"
-            />
-          </AdminButton>
+          <div className="flex items-center gap-2">
+            {/^[a-f0-9]{24}$/i.test(pkg.id) ? (
+              <Link
+                href={`/packages/${encodeURIComponent(pkg.id)}`}
+                className="inline-flex min-h-9 items-center rounded-lg px-2.5 text-xs font-semibold text-admin-forest underline decoration-admin-forest/25 underline-offset-4 transition-colors hover:text-admin-orange focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-admin-forest"
+              >
+                Full details
+              </Link>
+            ) : null}
+            <AdminButton
+              variant="secondary"
+              size="sm"
+              onClick={() => onViewDetails(pkg)}
+              aria-label={`Quick view for ${pkg.name}`}
+              className="group/btn"
+            >
+              Quick View
+              <ArrowRight
+                aria-hidden="true"
+                className="size-3.5 transition-transform group-hover/btn:translate-x-0.5"
+              />
+            </AdminButton>
+          </div>
         </div>
       </div>
     </article>

@@ -2,6 +2,7 @@ import Image from "next/image"
 import { ArrowRight, UsersRound } from "lucide-react"
 
 import { ActionLink } from "@/components/home/ActionLink"
+import { getCateringServiceHref } from "@/constants/navigation"
 import { cn, formatBDT, isRemoteImage } from "@/lib/utils"
 import type { CateringPackage } from "@/types/home"
 
@@ -32,6 +33,7 @@ export function PackageCard({
     pricePerPerson,
     minimumGuests,
   } = cateringPackage
+  const hasPublicPackageId = /^[a-f0-9]{24}$/i.test(id)
 
   return (
     <article
@@ -83,11 +85,15 @@ export function PackageCard({
           )}
 
           <ActionLink
-            href={`/packages/${encodeURIComponent(id)}`}
+            href={
+              hasPublicPackageId
+                ? `/packages/${encodeURIComponent(id)}`
+                : getCateringServiceHref(cateringPackage.categorySlug)
+            }
             size="sm"
             className="mt-5 h-10 w-full rounded-xl px-4"
           >
-            {viewDetailsLabel}
+            {hasPublicPackageId ? viewDetailsLabel : "Explore Packages"}
             <ArrowRight
               aria-hidden="true"
               className="size-4 transition-transform duration-200 group-hover/cta:translate-x-0.5 motion-reduce:transition-none"

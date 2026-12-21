@@ -22,7 +22,7 @@ export async function generateMetadata({
   if (!service) return { title: "Catering Service Not Found" }
 
   return {
-    title: `${service.title} | CaterPro`,
+    title: service.title,
     description: service.shortDescription,
   }
 }

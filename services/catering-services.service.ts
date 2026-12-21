@@ -53,7 +53,7 @@ function normalizeCategory(value: unknown): PublicServiceCategory | null {
     name,
     slug,
     description,
-    image: image ? resolveImageUrl(image) : null,
+    image: image ? resolveApiImageUrl(image) : null,
     icon,
     isActive: value.isActive === true,
   }
@@ -73,7 +73,7 @@ function normalizeMenuItem(value: unknown): ServiceMenuItem | null {
     name,
     description: readString(value, ["description"]) ?? "",
     foodCategory,
-    image: image ? resolveImageUrl(image) : null,
+    image: image ? resolveApiImageUrl(image) : null,
   }
 }
 
@@ -107,7 +107,7 @@ function normalizePackage(value: unknown): CateringServicePackage | null {
     name,
     description: readString(value, ["description"]) ?? "",
     categorySlug,
-    image: resolveImageUrl(image),
+    image: resolveApiImageUrl(image),
     imageAlt: readString(value, ["imageAlt"]) ?? `${name} catering package`,
     pricePerPerson,
     minimumGuests,
@@ -116,7 +116,7 @@ function normalizePackage(value: unknown): CateringServicePackage | null {
   }
 }
 
-function resolveImageUrl(image: string): string {
+export function resolveApiImageUrl(image: string): string {
   if (/^https?:\/\//i.test(image) || image.startsWith("data:")) return image
   const baseUrl = getApiBaseUrl()
   if (!baseUrl) return image
