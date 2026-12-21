@@ -10,7 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import { getPackagesHref } from "@/constants/navigation"
+import { getCateringServiceHref } from "@/constants/navigation"
 import { cn } from "@/lib/utils"
 import type { CategoryIconName, CateringCategory } from "@/types/home"
 
@@ -30,8 +30,7 @@ export interface CategoryCardProps {
 
 /**
  * Occasion card used in "Explore Catering by Occasion". The whole card is a
- * single link to `/packages?category=<slug>`, using the same slug filter as the
- * navbar's Catering Services menu.
+ * single link to a dedicated service page when the category has one.
  */
 export function CategoryCard({
   category,
@@ -42,7 +41,7 @@ export function CategoryCard({
 
   return (
     <Link
-      href={getPackagesHref(category.slug)}
+      href={getCateringServiceHref(category.slug)}
       className={cn(
         "group flex h-full flex-col items-center rounded-2xl border border-brand-border bg-[#FBF6EC] px-5 pt-7 pb-6 text-center shadow-[0_10px_26px_-20px_rgba(23,63,53,0.4)] outline-none transition-[transform,box-shadow,border-color,background-color] duration-300 ease-out hover:-translate-y-1 hover:border-brand-terracotta/45 hover:bg-white hover:shadow-[0_22px_40px_-24px_rgba(23,63,53,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green motion-reduce:transition-none motion-reduce:hover:translate-y-0",
         className

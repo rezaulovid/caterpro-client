@@ -55,6 +55,18 @@ export function getPackagesHref(category?: string): string {
     : routes.packages
 }
 
+const cateringServiceRoutes: Record<string, string> = {
+  wedding: "/catering-services/wedding-catering",
+  corporate: "/catering-services/corporate-catering",
+  birthday: "/catering-services/birthday-catering",
+  outdoor: "/catering-services/outdoor-events",
+}
+
+/** Returns a dedicated service page when one exists, otherwise a category listing. */
+export function getCateringServiceHref(categorySlug: string): string {
+  return cateringServiceRoutes[categorySlug] ?? getPackagesHref(categorySlug)
+}
+
 /** Builds the `/search` URL for the navbar search trigger. */
 export function getSearchHref(query: string): string {
   return `${routes.search}?q=${encodeURIComponent(query)}`
@@ -62,10 +74,10 @@ export function getSearchHref(query: string): string {
 
 /** Occasion-based package links, reused by the dropdown and the footer. */
 export const serviceLinks: NavLink[] = [
-  { label: "Wedding Catering", href: getPackagesHref("wedding") },
-  { label: "Corporate Catering", href: getPackagesHref("corporate") },
-  { label: "Birthday Catering", href: getPackagesHref("birthday") },
-  { label: "Outdoor Events", href: getPackagesHref("outdoor") },
+  { label: "Wedding Catering", href: getCateringServiceHref("wedding") },
+  { label: "Corporate Catering", href: getCateringServiceHref("corporate") },
+  { label: "Birthday Catering", href: getCateringServiceHref("birthday") },
+  { label: "Outdoor Events", href: getCateringServiceHref("outdoor") },
 ]
 
 /** Link shown at the end of the Catering Services dropdown / submenu. */
@@ -191,6 +203,13 @@ export function isNavItemActive(pathname: string, href: string): boolean {
 
   if (target === routes.home) {
     return pathname === routes.home
+  }
+
+  if (
+    target === routes.packages &&
+    pathname.startsWith("/catering-services/")
+  ) {
+    return true
   }
 
   return pathname === target || pathname.startsWith(`${target}/`)
