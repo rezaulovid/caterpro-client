@@ -61,6 +61,10 @@ import {
   getBookingStageLabel,
   getPaymentMethodLabel,
 } from "@/lib/customer-format"
+import {
+  canPayCustomerBooking,
+  getPaymentStatusLabel,
+} from "@/lib/payment-format"
 import type {
   BookingPaymentSummary,
   CustomerBooking,
@@ -273,7 +277,7 @@ export function BookingDetailView({ bookingId }: BookingDetailViewProps) {
         }
       : null)
 
-  const canPay = booking.allowedActions.canPay
+  const canPay = canPayCustomerBooking(booking)
   const canCancel = booking.allowedActions.canCancel
   const isPayingThis = pendingBookingId === booking.id
   const isPaying = pendingBookingId !== null
@@ -295,7 +299,7 @@ export function BookingDetailView({ bookingId }: BookingDetailViewProps) {
               {booking.status}
             </StatusBadge>
             <StatusBadge tone={getPaymentStatusTone(booking.paymentStatus)}>
-              {booking.paymentStatus}
+              {getPaymentStatusLabel(booking.paymentStatus, booking.status)}
             </StatusBadge>
             {canCancel ? (
               <AdminButton
@@ -320,7 +324,11 @@ export function BookingDetailView({ bookingId }: BookingDetailViewProps) {
                 {!isPayingThis ? (
                   <CreditCard aria-hidden="true" className="size-4" />
                 ) : null}
-                {isPayingThis ? "Starting…" : "Pay Now"}
+                {isPayingThis
+                  ? "Starting…"
+                  : booking.paymentStatus === "Failed"
+                    ? "Retry Payment"
+                    : "Pay Now"}
               </AdminButton>
             ) : null}
           </div>
@@ -573,7 +581,7 @@ export function BookingDetailView({ bookingId }: BookingDetailViewProps) {
                             tone={getTransactionStatusTone(transaction.status)}
                             dot
                           >
-                            {transaction.status}
+                            {getPaymentStatusLabel(transaction.status)}
                           </StatusBadge>
                           {transaction.status === "Failed" &&
                           transaction.failureReason ? (
@@ -628,7 +636,10 @@ export function BookingDetailView({ bookingId }: BookingDetailViewProps) {
                   tone={getPaymentStatusTone(booking.paymentStatus)}
                   dot
                 >
-                  {booking.paymentStatus}
+                  {getPaymentStatusLabel(
+                    booking.paymentStatus,
+                    booking.status
+                  )}
                 </StatusBadge>
               </div>
               <p className="mt-1.5 font-display text-[1.85rem] leading-none font-bold text-admin-ink">
@@ -674,7 +685,7 @@ export function BookingDetailView({ bookingId }: BookingDetailViewProps) {
                     <StatusBadge
                       tone={getTransactionStatusTone(latestPayment.status)}
                     >
-                      {latestPayment.status}
+                      {getPaymentStatusLabel(latestPayment.status)}
                     </StatusBadge>
                   </dd>
                 </div>
@@ -701,7 +712,7 @@ export function BookingDetailView({ bookingId }: BookingDetailViewProps) {
                 ) : null}
                 {isPayingThis
                   ? "Starting secure payment…"
-                  : `Pay Now · ${formatTaka(booking.totalAmount)}`}
+                  : `${booking.paymentStatus === "Failed" ? "Retry Payment" : "Pay Now"} · ${formatTaka(booking.totalAmount)}`}
               </AdminButton>
             ) : null}
 

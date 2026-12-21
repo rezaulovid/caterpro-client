@@ -223,7 +223,7 @@ export interface BookingPaymentSummary {
   amount: number
   currency: string
   paymentMethod: string
-  status: string
+  status: TransactionStatus
   createdAt: string
   paidAt?: string | null
 }

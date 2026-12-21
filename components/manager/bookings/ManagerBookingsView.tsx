@@ -58,6 +58,7 @@ import {
   formatTaka,
 } from "@/lib/admin-format"
 import { buildQueryString, getErrorMessage } from "@/lib/manager-api"
+import { getPaymentStatusLabel } from "@/lib/payment-format"
 import { cn } from "@/lib/utils"
 import { decideManagerBooking } from "@/services/manager/manager.service"
 import type {
@@ -523,7 +524,10 @@ export function ManagerBookingsView() {
                                   : "text-admin-muted"
                             )}
                           >
-                            {booking.paymentStatus}
+                            {getPaymentStatusLabel(
+                              booking.paymentStatus,
+                              booking.status
+                            )}
                           </span>
                         </p>
                       </div>

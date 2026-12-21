@@ -40,6 +40,7 @@ import {
   CUSTOMER_PAYMENT_PAGE_SIZE,
   customerBookingDetailsRoute,
   customerRoutes,
+  getBookingStatusTone,
   getPaymentStatusTone,
   getTransactionStatusTone,
   PAYMENT_SORT_OPTIONS,
@@ -58,6 +59,10 @@ import {
 } from "@/lib/admin-format"
 import { buildCustomerQueryString } from "@/lib/customer-api"
 import { getPaymentMethodLabel } from "@/lib/customer-format"
+import {
+  canPayCustomerBooking,
+  getPaymentStatusLabel,
+} from "@/lib/payment-format"
 import type {
   CustomerBooking,
   CustomerListEnvelope,
@@ -65,6 +70,8 @@ import type {
   TransactionStatus,
 } from "@/types/customer"
 import { cn } from "@/lib/utils"
+
+import { PaymentDetailDialog } from "./PaymentDetailDialog"
 
 /* -------------------------------------------------------------------------- */
 /* Payments due (completed events awaiting full payment)                      */
@@ -162,6 +169,7 @@ function PaymentsDuePanel({
           <ul className="space-y-3">
             {bookings.map((booking) => {
               const isPayingThis = pendingBookingId === booking.id
+              const canPay = canPayCustomerBooking(booking)
               return (
                 <li
                   key={booking.id}
@@ -181,13 +189,22 @@ function PaymentsDuePanel({
                         <StatusBadge
                           tone={getPaymentStatusTone(booking.paymentStatus)}
                         >
-                          {booking.paymentStatus}
+                          {getPaymentStatusLabel(
+                            booking.paymentStatus,
+                            booking.status
+                          )}
+                        </StatusBadge>
+                        <StatusBadge tone={getBookingStatusTone(booking.status)}>
+                          {booking.status}
                         </StatusBadge>
                       </div>
                       <p className="mt-1 text-xs text-admin-muted">
                         {booking.bookingNumber} · Event{" "}
                         {formatDate(booking.eventDate)} ·{" "}
                         {formatNumber(booking.guestCount)} guests
+                      </p>
+                      <p className="mt-1 text-xs text-admin-muted">
+                        Catering Manager: {booking.manager.name}
                       </p>
                       <p className="mt-1.5 font-display text-base leading-none font-bold text-admin-forest">
                         {formatTaka(booking.totalAmount)}
@@ -207,7 +224,7 @@ function PaymentsDuePanel({
                       <Eye aria-hidden="true" className="size-3.5" />
                       View Booking
                     </Link>
-                    {booking.allowedActions.canPay ? (
+                    {canPay ? (
                       <AdminButton
                         variant="orange"
                         size="sm"
@@ -222,7 +239,11 @@ function PaymentsDuePanel({
                         {!isPayingThis ? (
                           <CreditCard aria-hidden="true" className="size-3.5" />
                         ) : null}
-                        {isPayingThis ? "Starting…" : "Pay Now"}
+                        {isPayingThis
+                          ? "Starting…"
+                          : booking.paymentStatus === "Failed"
+                            ? "Retry Payment"
+                            : "Pay Now"}
                       </AdminButton>
                     ) : null}
                   </div>
@@ -255,6 +276,7 @@ export function PaymentsView({ initialSearch = "" }: PaymentsViewProps) {
   const debouncedSearch = useDebouncedValue(searchInput, 350)
   const [statusFilter, setStatusFilter] = useState<"" | TransactionStatus>("")
   const [sort, setSort] = useState<PaymentSort>("newest")
+  const [detailId, setDetailId] = useState<string | null>(null)
 
   const resultsRef = useRef<HTMLDivElement>(null)
   const { payNow, pendingBookingId } = useInitiatePayment()
@@ -426,7 +448,7 @@ export function PaymentsView({ initialSearch = "" }: PaymentsViewProps) {
             onRetry={paymentsQuery.refresh}
           />
         ) : isInitialLoading ? (
-          <TableSkeleton rows={6} columns={6} />
+          <TableSkeleton rows={6} columns={8} />
         ) : payments.length === 0 ? (
           hasFilters ? (
             <EmptyState
@@ -472,7 +494,7 @@ export function PaymentsView({ initialSearch = "" }: PaymentsViewProps) {
               ) : undefined
             }
           >
-            <table className={cn(tableClasses, "min-w-[1120px]")}>
+            <table className={cn(tableClasses, "min-w-[1280px]")}>
               <thead className={theadClasses}>
                 <tr>
                   <th className={thClasses}>Booking ID</th>
@@ -482,6 +504,7 @@ export function PaymentsView({ initialSearch = "" }: PaymentsViewProps) {
                   <th className={thClasses}>Transaction ID</th>
                   <th className={thClasses}>Payment Date</th>
                   <th className={thClasses}>Payment Status</th>
+                  <th className={cn(thClasses, "text-right")}>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -540,7 +563,7 @@ export function PaymentsView({ initialSearch = "" }: PaymentsViewProps) {
                         tone={getTransactionStatusTone(transaction.status)}
                         dot
                       >
-                        {transaction.status}
+                        {getPaymentStatusLabel(transaction.status)}
                       </StatusBadge>
                       {transaction.status === "Failed" &&
                       transaction.failureReason ? (
@@ -548,6 +571,19 @@ export function PaymentsView({ initialSearch = "" }: PaymentsViewProps) {
                           {transaction.failureReason}
                         </p>
                       ) : null}
+                    </td>
+                    <td className={tdClasses}>
+                      <div className="flex justify-end">
+                        <AdminButton
+                          variant="secondary"
+                          size="sm"
+                          aria-label={`View transaction ${transaction.transactionId}`}
+                          onClick={() => setDetailId(transaction.id)}
+                        >
+                          <Eye aria-hidden="true" className="size-3.5" />
+                          View Details
+                        </AdminButton>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -570,6 +606,12 @@ export function PaymentsView({ initialSearch = "" }: PaymentsViewProps) {
           </span>
         </p>
       </div>
+      <PaymentDetailDialog
+        transactionId={detailId}
+        onOpenChange={(open) => {
+          if (!open) setDetailId(null)
+        }}
+      />
     </div>
   )
 }

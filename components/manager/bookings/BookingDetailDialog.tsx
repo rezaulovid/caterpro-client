@@ -31,6 +31,7 @@ import {
   formatNumber,
   formatTaka,
 } from "@/lib/admin-format"
+import { getPaymentStatusLabel } from "@/lib/payment-format"
 import { cn } from "@/lib/utils"
 import { useManagerQuery } from "@/hooks/use-manager-api"
 import type { AdminBooking, BookingStatus } from "@/types/admin"
@@ -246,7 +247,8 @@ export function BookingDetailDialog({
                   {data.status}
                 </StatusBadge>
                 <StatusBadge tone={getPaymentStatusTone(data.paymentStatus)}>
-                  Payment: {data.paymentStatus}
+                  Payment:{" "}
+                  {getPaymentStatusLabel(data.paymentStatus, data.status)}
                 </StatusBadge>
               </div>
               <p className="mt-2 text-[11px] leading-relaxed text-admin-muted">
@@ -499,7 +501,10 @@ export function BookingDetailDialog({
                   No payment has been initiated for this booking yet. Payment
                   status is{" "}
                   <span className="font-semibold text-admin-ink">
-                    {data.paymentStatus}
+                    {getPaymentStatusLabel(
+                      data.paymentStatus,
+                      data.status
+                    )}
                   </span>
                   ; the payment gateway confirms payments automatically and
                   managers cannot change payment status.

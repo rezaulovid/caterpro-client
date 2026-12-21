@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
+import { useEffect, useMemo, useRef } from "react"
 import {
   ArrowRight,
   Ban,
@@ -12,18 +13,23 @@ import {
   Copy,
   LayoutDashboard,
   ReceiptText,
+  RefreshCw,
   ShieldCheck,
   XCircle,
 } from "lucide-react"
 
-import { adminButtonVariants } from "@/components/admin/ui/Button"
+import { AdminButton, adminButtonVariants } from "@/components/admin/ui/Button"
 import { Skeleton } from "@/components/admin/ui/States"
 import { useToast } from "@/components/admin/ui/Toast"
 import { customerRoutes } from "@/constants/customer"
+import { useCustomerQuery } from "@/hooks/use-customer-api"
+import { buildCustomerQueryString } from "@/lib/customer-api"
+import { getPaymentStatusLabel } from "@/lib/payment-format"
 import { cn } from "@/lib/utils"
+import type { CustomerListEnvelope, CustomerTransaction } from "@/types/customer"
 
 export type PaymentResultKind = "success" | "failed" | "cancelled"
-type PaymentOutcome = "success" | "failed" | "cancelled"
+type PaymentOutcome = "success" | "failed" | "cancelled" | "pending" | "refunded"
 
 const OUTCOME_COPY: Record<
   PaymentOutcome,
@@ -67,17 +73,26 @@ const OUTCOME_COPY: Record<
     pill: "bg-admin-orange-soft text-[#a9551c] ring-[#f1cdae]",
     accent: "from-[#fdf4ec] via-admin-ivory to-admin-ivory",
   },
-}
-
-function resolveOutcome(
-  kind: PaymentResultKind,
-  status: string | null
-): PaymentOutcome {
-  const normalized = status?.trim().toLowerCase()
-  if (normalized === "success" || normalized === "failed" || normalized === "cancelled") {
-    return normalized
-  }
-  return kind
+  pending: {
+    eyebrow: "Verification pending",
+    title: "We’re confirming your payment",
+    description:
+      "The payment result has not been confirmed yet. CaterPro will show it as successful only after the server verifies the transaction with SSLCommerz.",
+    icon: Clock3,
+    iconWrap: "bg-admin-orange-soft text-admin-orange ring-[#f1cdae]",
+    pill: "bg-admin-orange-soft text-[#a9551c] ring-[#f1cdae]",
+    accent: "from-[#fdf4ec] via-admin-ivory to-admin-ivory",
+  },
+  refunded: {
+    eyebrow: "Payment refunded",
+    title: "This transaction was refunded",
+    description:
+      "The server reports that this transaction has been refunded. Review your payment history or contact CaterPro support if you have questions.",
+    icon: CircleAlert,
+    iconWrap: "bg-admin-orange-soft text-admin-orange ring-[#f1cdae]",
+    pill: "bg-admin-orange-soft text-[#a9551c] ring-[#f1cdae]",
+    accent: "from-[#fdf4ec] via-admin-ivory to-admin-ivory",
+  },
 }
 
 export interface PaymentResultViewProps {
@@ -85,19 +100,67 @@ export interface PaymentResultViewProps {
 }
 
 /**
- * Branded result screen for the SSLCommerz browser redirect. The backend
- * performs the authoritative verification and redirects here with
- * `transactionId`, `status` (`success` / `failed` / `cancelled`) and an
- * optional `reason`. This page only reflects that server outcome — it never
- * mutates a transaction or booking itself.
+ * The redirect URL is not proof of payment. This screen resolves the
+ * customer-owned transaction from the API and only displays success when its
+ * persisted status is Paid.
  */
 export function PaymentResultView({ kind }: PaymentResultViewProps) {
   const searchParams = useSearchParams()
   const { toast } = useToast()
-
-  const outcome = resolveOutcome(kind, searchParams.get("status"))
   const transactionId = searchParams.get("transactionId")?.trim() || null
-  const reason = searchParams.get("reason")?.trim() || null
+  const transactionPath = useMemo(
+    () =>
+      transactionId
+        ? `/payments${buildCustomerQueryString({
+            search: transactionId,
+            page: 1,
+            limit: 10,
+            sort: "newest",
+          })}`
+        : null,
+    [transactionId]
+  )
+  const transactionQuery = useCustomerQuery<
+    CustomerListEnvelope<CustomerTransaction>
+  >(transactionPath, { raw: true })
+  const transaction =
+    transactionQuery.data?.data.find(
+      (item) => item.transactionId === transactionId
+    ) ?? null
+  const verificationAttempts = useRef({ transactionId, count: 0 })
+  const refreshTransaction = transactionQuery.refresh
+  const isVerifying = transactionQuery.isLoading
+
+  useEffect(() => {
+    if (verificationAttempts.current.transactionId !== transactionId) {
+      verificationAttempts.current = { transactionId, count: 0 }
+    }
+    if (
+      transaction?.status !== "Pending" ||
+      isVerifying ||
+      verificationAttempts.current.count >= 15
+    ) {
+      return
+    }
+    const timeout = window.setTimeout(() => {
+      verificationAttempts.current.count += 1
+      refreshTransaction()
+    }, 2000)
+    return () => window.clearTimeout(timeout)
+  }, [isVerifying, refreshTransaction, transaction?.status, transactionId])
+
+  const outcome: PaymentOutcome =
+    transaction?.status === "Paid"
+      ? "success"
+      : transaction?.status === "Refunded"
+        ? "refunded"
+        : transaction?.status === "Failed"
+          ? kind === "cancelled"
+            ? "cancelled"
+            : "failed"
+          : "pending"
+  const reason =
+    transaction?.status === "Failed" ? transaction.failureReason : null
   const copy = OUTCOME_COPY[outcome]
   const OutcomeIcon = copy.icon
 
@@ -189,7 +252,7 @@ export function PaymentResultView({ kind }: PaymentResultViewProps) {
             </div>
 
             <div className="space-y-5 px-6 py-6 sm:px-10 sm:py-7">
-              {transactionId || reason ? (
+              {transactionId ? (
                 <dl className="space-y-3 rounded-2xl border border-admin-line bg-admin-cream/40 p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <dt className="text-[10.5px] font-bold tracking-[0.12em] text-admin-muted uppercase">
@@ -206,11 +269,11 @@ export function PaymentResultView({ kind }: PaymentResultViewProps) {
                           aria-hidden="true"
                           className="size-1.5 rounded-full bg-current"
                         />
-                        {outcome === "success"
-                          ? "Paid"
-                          : outcome === "cancelled"
-                            ? "Cancelled"
-                            : "Failed"}
+                        {transaction
+                          ? getPaymentStatusLabel(transaction.status)
+                          : transactionQuery.error
+                            ? "Unable to verify"
+                            : "Verifying"}
                       </span>
                     </dd>
                   </div>
@@ -240,29 +303,29 @@ export function PaymentResultView({ kind }: PaymentResultViewProps) {
                   {reason ? (
                     <div className="border-t border-admin-line/70 pt-3">
                       <dt className="text-[10.5px] font-bold tracking-[0.12em] text-admin-muted uppercase">
-                        {outcome === "success" ? "Note from the gateway" : "Reason"}
+                        Payment failure reason
                       </dt>
                       <dd
                         className={cn(
                           "mt-1.5 flex items-start gap-2 rounded-xl border px-3 py-2.5 text-xs leading-relaxed",
-                          outcome === "success"
-                            ? "border-[#f2d7a4] bg-[#fdf7ea] text-[#8a5a14]"
-                            : "border-[#f3c4c2] bg-[#fff8f7] text-admin-ink"
+                          "border-[#f3c4c2] bg-[#fff8f7] text-admin-ink"
                         )}
                       >
-                        {outcome === "success" ? (
-                          <CircleAlert
-                            aria-hidden="true"
-                            className="mt-0.5 size-3.5 shrink-0"
-                          />
-                        ) : (
-                          <Clock3
-                            aria-hidden="true"
-                            className="mt-0.5 size-3.5 shrink-0"
-                          />
-                        )}
+                        <Clock3
+                          aria-hidden="true"
+                          className="mt-0.5 size-3.5 shrink-0"
+                        />
                         <span>{reason}</span>
                       </dd>
+                    </div>
+                  ) : null}
+                  {transactionQuery.error ? (
+                    <div
+                      role="alert"
+                      className="border-t border-admin-line/70 pt-3 text-xs leading-relaxed text-[#b33838]"
+                    >
+                      We couldn’t verify this transaction:{" "}
+                      {transactionQuery.error}
                     </div>
                   ) : null}
                 </dl>
@@ -277,6 +340,24 @@ export function PaymentResultView({ kind }: PaymentResultViewProps) {
                   transactions.
                 </p>
               )}
+
+              {outcome === "pending" && transactionId ? (
+                <AdminButton
+                  variant="secondary"
+                  className="w-full"
+                  disabled={transactionQuery.isLoading}
+                  onClick={transactionQuery.refresh}
+                >
+                  <RefreshCw
+                    aria-hidden="true"
+                    className={cn(
+                      "size-4",
+                      transactionQuery.isLoading && "animate-spin"
+                    )}
+                  />
+                  Refresh verified status
+                </AdminButton>
+              ) : null}
 
               <div className="flex flex-col gap-2.5 sm:flex-row">
                 <Link

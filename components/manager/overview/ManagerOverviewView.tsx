@@ -48,6 +48,7 @@ import {
   formatNumber,
   formatTaka,
 } from "@/lib/admin-format"
+import { getPaymentStatusLabel } from "@/lib/payment-format"
 import { cn } from "@/lib/utils"
 import type {
   AdminBooking,
@@ -551,7 +552,7 @@ export function ManagerOverviewView() {
                               tone={getTransactionStatusTone(payment.status)}
                               dot
                             >
-                              {payment.status}
+                              {getPaymentStatusLabel(payment.status)}
                             </StatusBadge>
                           </td>
                           <td className="py-2.5 text-right text-[11px] whitespace-nowrap text-admin-muted">

@@ -52,6 +52,10 @@ import { useInitiatePayment } from "@/hooks/use-initiate-payment"
 import { formatDate, formatNumber, formatTaka } from "@/lib/admin-format"
 import { buildCustomerQueryString } from "@/lib/customer-api"
 import { getBookingStageLabel } from "@/lib/customer-format"
+import {
+  canPayCustomerBooking,
+  getPaymentStatusLabel,
+} from "@/lib/payment-format"
 import type {
   BookingStatus,
   CustomerBooking,
@@ -257,7 +261,7 @@ export function BookingsView({ initialSearch = "" }: BookingsViewProps) {
             onRetry={bookingsQuery.refresh}
           />
         ) : isInitialLoading ? (
-          <TableSkeleton rows={6} columns={6} />
+          <TableSkeleton rows={6} columns={8} />
         ) : bookings.length === 0 ? (
           hasFilters ? (
             <EmptyState
@@ -303,11 +307,12 @@ export function BookingsView({ initialSearch = "" }: BookingsViewProps) {
               ) : undefined
             }
           >
-            <table className={cn(tableClasses, "min-w-[1080px]")}>
+            <table className={cn(tableClasses, "min-w-[1220px]")}>
               <thead className={theadClasses}>
                 <tr>
                   <th className={thClasses}>Booking</th>
                   <th className={thClasses}>Package</th>
+                  <th className={thClasses}>Catering Manager</th>
                   <th className={thClasses}>Event</th>
                   <th className={cn(thClasses, "text-right")}>Total Amount</th>
                   <th className={thClasses}>Booking Status</th>
@@ -318,6 +323,7 @@ export function BookingsView({ initialSearch = "" }: BookingsViewProps) {
               <tbody>
                 {bookings.map((booking) => {
                   const isPayingThis = pendingBookingId === booking.id
+                  const canPay = canPayCustomerBooking(booking)
                   return (
                     <tr key={booking.id} className={trClasses}>
                       <td className={tdClasses}>
@@ -344,6 +350,11 @@ export function BookingsView({ initialSearch = "" }: BookingsViewProps) {
                             </p>
                           </div>
                         </div>
+                      </td>
+                      <td className={tdClasses}>
+                        <p className="text-[13px] font-medium text-admin-ink">
+                          {booking.manager.name}
+                        </p>
                       </td>
                       <td className={tdClasses}>
                         <p className="text-[13px] font-medium whitespace-nowrap text-admin-ink">
@@ -377,7 +388,10 @@ export function BookingsView({ initialSearch = "" }: BookingsViewProps) {
                         <StatusBadge
                           tone={getPaymentStatusTone(booking.paymentStatus)}
                         >
-                          {booking.paymentStatus}
+                          {getPaymentStatusLabel(
+                            booking.paymentStatus,
+                            booking.status
+                          )}
                         </StatusBadge>
                       </td>
                       <td className={tdClasses}>
@@ -390,7 +404,7 @@ export function BookingsView({ initialSearch = "" }: BookingsViewProps) {
                             <Eye aria-hidden="true" className="size-3.5" />
                             View
                           </Link>
-                          {booking.allowedActions.canPay ? (
+                          {canPay ? (
                             <AdminButton
                               size="sm"
                               variant="orange"
@@ -404,7 +418,7 @@ export function BookingsView({ initialSearch = "" }: BookingsViewProps) {
                                   booking.bookingNumber
                                 )
                               }
-                              aria-label={`Pay now for booking ${booking.bookingNumber}`}
+                              aria-label={`${booking.paymentStatus === "Failed" ? "Retry payment" : "Pay now"} for booking ${booking.bookingNumber}`}
                             >
                               {!isPayingThis ? (
                                 <CreditCard
@@ -412,7 +426,11 @@ export function BookingsView({ initialSearch = "" }: BookingsViewProps) {
                                   className="size-3.5"
                                 />
                               ) : null}
-                              {isPayingThis ? "Starting…" : "Pay Now"}
+                              {isPayingThis
+                                ? "Starting…"
+                                : booking.paymentStatus === "Failed"
+                                  ? "Retry Payment"
+                                  : "Pay Now"}
                             </AdminButton>
                           ) : null}
                           {booking.allowedActions.canCancel ? (

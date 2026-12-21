@@ -44,6 +44,8 @@ import {
 import { useToast } from "@/components/admin/ui/Toast"
 import {
   TRANSACTION_STATUS_OPTIONS,
+  getBookingStatusTone,
+  getPaymentStatusTone,
   getTransactionStatusTone,
 } from "@/constants/admin"
 import { MANAGER_PAGE_SIZE } from "@/constants/manager"
@@ -52,13 +54,16 @@ import {
   useManagerQuery,
 } from "@/hooks/use-manager-api"
 import {
+  formatDate,
   formatDateTime,
   formatNumber,
   formatTaka,
 } from "@/lib/admin-format"
 import { buildQueryString } from "@/lib/manager-api"
+import { getPaymentStatusLabel } from "@/lib/payment-format"
 import { cn } from "@/lib/utils"
 import type {
+  AdminBooking,
   AdminTransaction,
   Pagination as PaginationMeta,
   TransactionStatus,
@@ -70,6 +75,10 @@ import { PaymentDetailDialog } from "./PaymentDetailDialog"
 interface PaymentListEnvelope {
   data: AdminTransaction[]
   pagination?: PaginationMeta
+}
+
+interface BookingListEnvelope {
+  data: AdminBooking[]
 }
 
 type StatusFilter = "all" | TransactionStatus
@@ -124,6 +133,11 @@ export function ManagerPaymentsView() {
     "/analytics/manager/overview"
   )
   const overview = overviewQuery.data
+  const awaitingQuery = useManagerQuery<BookingListEnvelope>(
+    "/bookings?awaitingPayment=true&limit=100&sort=event-date",
+    { raw: true }
+  )
+  const awaitingBookings = awaitingQuery.data?.data ?? []
 
   /* ------------------------------- Filters ------------------------------- */
   const [searchInput, setSearchInput] = useState("")
@@ -165,6 +179,7 @@ export function ManagerPaymentsView() {
 
   const refreshAll = () => {
     overviewQuery.refresh()
+    awaitingQuery.refresh()
     listQuery.refresh()
     toast({
       title: "Refreshing payments",
@@ -185,6 +200,7 @@ export function ManagerPaymentsView() {
             onClick={refreshAll}
             loading={
               (overviewQuery.isLoading && !!overview) ||
+              (awaitingQuery.isLoading && !!awaitingQuery.data) ||
               (listQuery.isLoading && !!listQuery.data)
             }
           >
@@ -236,6 +252,133 @@ export function ManagerPaymentsView() {
           />
         </div>
       ) : null}
+
+      <section
+        aria-labelledby="awaiting-payments-title"
+        className="overflow-hidden rounded-2xl border border-admin-line bg-admin-ivory shadow-admin-card"
+      >
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-admin-line/70 px-5 py-4 sm:px-6">
+          <div>
+            <h2
+              id="awaiting-payments-title"
+              className="font-display text-lg font-semibold text-admin-ink"
+            >
+              Completed Bookings Awaiting Payment
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-admin-muted">
+              Events completed by you that have not yet received a verified
+              payment.
+            </p>
+          </div>
+          <AdminButton
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Refresh bookings awaiting payment"
+            title="Refresh bookings awaiting payment"
+            disabled={awaitingQuery.isLoading}
+            onClick={awaitingQuery.refresh}
+          >
+            <RefreshCw
+              aria-hidden="true"
+              className={cn(
+                "size-3.5",
+                awaitingQuery.isLoading && "animate-spin"
+              )}
+            />
+          </AdminButton>
+        </header>
+        <div className="p-4 sm:p-5">
+          {awaitingQuery.error && !awaitingQuery.data ? (
+            <ErrorState
+              compact
+              title="We couldn’t load bookings awaiting payment"
+              message={awaitingQuery.error}
+              onRetry={awaitingQuery.refresh}
+            />
+          ) : awaitingQuery.isLoading && !awaitingQuery.data ? (
+            <TableSkeleton rows={3} columns={7} />
+          ) : awaitingBookings.length === 0 ? (
+            <EmptyState
+              icon={CalendarClock}
+              title="No completed bookings are awaiting payment"
+              description="Completed bookings will appear here until a customer’s payment is verified."
+              compact
+            />
+          ) : (
+            <TableShell>
+              <table className={cn(tableClasses, "min-w-[1060px]")}>
+                <thead className={theadClasses}>
+                  <tr>
+                    <th className={thClasses}>Customer</th>
+                    <th className={thClasses}>Booking ID</th>
+                    <th className={thClasses}>Package</th>
+                    <th className={thClasses}>Event Date</th>
+                    <th className={cn(thClasses, "text-right")}>Guests</th>
+                    <th className={cn(thClasses, "text-right")}>Amount</th>
+                    <th className={thClasses}>Payment Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {awaitingBookings.map((booking) => (
+                    <tr key={booking.id} className={trClasses}>
+                      <td className={tdClasses}>
+                        <p className="text-[13px] font-medium text-admin-ink">
+                          {booking.customer.name}
+                        </p>
+                      </td>
+                      <td className={cn(tdClasses, "font-medium whitespace-nowrap")}>
+                        {booking.bookingNumber}
+                      </td>
+                      <td className={tdClasses}>
+                        <p className="max-w-[180px] truncate text-[13px] text-admin-ink">
+                          {booking.package.name}
+                        </p>
+                      </td>
+                      <td className={cn(tdClasses, "whitespace-nowrap")}>
+                        {formatDate(booking.eventDate)}
+                      </td>
+                      <td
+                        className={cn(
+                          tdClasses,
+                          "text-right tabular-nums"
+                        )}
+                      >
+                        {formatNumber(booking.guestCount)}
+                      </td>
+                      <td
+                        className={cn(
+                          tdClasses,
+                          "text-right font-semibold whitespace-nowrap tabular-nums"
+                        )}
+                      >
+                        {formatTaka(booking.totalAmount)}
+                      </td>
+                      <td className={tdClasses}>
+                        <div className="flex flex-col items-start gap-1">
+                          <StatusBadge
+                            tone={getBookingStatusTone(booking.status)}
+                            dot
+                          >
+                            {booking.status}
+                          </StatusBadge>
+                          <StatusBadge
+                            tone={getPaymentStatusTone(booking.paymentStatus)}
+                          >
+                            {getPaymentStatusLabel(
+                              booking.paymentStatus,
+                              booking.status
+                            )}
+                          </StatusBadge>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </TableShell>
+          )}
+        </div>
+      </section>
 
       <InfoNotice
         tone="info"
@@ -434,7 +577,7 @@ export function ManagerPaymentsView() {
                       tone={getTransactionStatusTone(payment.status)}
                       dot
                     >
-                      {payment.status}
+                      {getPaymentStatusLabel(payment.status)}
                     </StatusBadge>
                   </td>
                   <td className={cn(tdClasses, "whitespace-nowrap")}>

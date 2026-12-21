@@ -42,7 +42,10 @@ import {
 } from "@/components/admin/ui/Table"
 import { Thumbnail } from "@/components/admin/ui/Thumbnail"
 import { useToast } from "@/components/admin/ui/Toast"
-import { getBookingStatusTone } from "@/constants/admin"
+import {
+  getBookingStatusTone,
+  getPaymentStatusTone,
+} from "@/constants/admin"
 import {
   EVENT_STAGE_TABS,
   MANAGER_EVENT_ACTIONS,
@@ -58,6 +61,7 @@ import {
   formatTaka,
 } from "@/lib/admin-format"
 import { buildQueryString, getErrorMessage } from "@/lib/manager-api"
+import { getPaymentStatusLabel } from "@/lib/payment-format"
 import { cn } from "@/lib/utils"
 import { updateManagerBookingStatus } from "@/services/manager/manager.service"
 import type {
@@ -529,16 +533,18 @@ export function ManagerEventsView() {
                           >
                             {booking.status}
                           </StatusBadge>
-                          {booking.status === "Completed" ? (
-                            booking.paymentStatus === "Paid" ? (
-                              <StatusBadge tone="success">Paid</StatusBadge>
-                            ) : (
-                              <StatusBadge tone="warning">
-                                Awaiting payment
-                              </StatusBadge>
-                            )
-                          ) : booking.paymentStatus === "Paid" ? (
-                            <StatusBadge tone="success">Paid</StatusBadge>
+                          {booking.status === "Completed" ||
+                          booking.paymentStatus === "Paid" ? (
+                            <StatusBadge
+                              tone={getPaymentStatusTone(
+                                booking.paymentStatus
+                              )}
+                            >
+                              {getPaymentStatusLabel(
+                                booking.paymentStatus,
+                                booking.status
+                              )}
+                            </StatusBadge>
                           ) : null}
                         </div>
                       </td>

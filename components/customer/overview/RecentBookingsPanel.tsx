@@ -22,6 +22,7 @@ import {
   getPaymentStatusTone,
 } from "@/constants/customer"
 import { formatDate, formatNumber, formatTaka } from "@/lib/admin-format"
+import { getPaymentStatusLabel } from "@/lib/payment-format"
 import type { CustomerBooking } from "@/types/customer"
 import { cn } from "@/lib/utils"
 
@@ -145,7 +146,10 @@ export function RecentBookingsPanel({
                     <StatusBadge
                       tone={getPaymentStatusTone(booking.paymentStatus)}
                     >
-                      {booking.paymentStatus}
+                      {getPaymentStatusLabel(
+                        booking.paymentStatus,
+                        booking.status
+                      )}
                     </StatusBadge>
                   </td>
                   <td className={cn(tdClasses, "text-right")}>
