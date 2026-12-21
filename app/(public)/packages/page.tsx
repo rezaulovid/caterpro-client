@@ -111,8 +111,8 @@ function parseCatalogueFilters(params: SearchParams): ParsedCatalogueFilters {
     formValues: {
       search,
       category,
-      minPrice: minPriceValue,
-      maxPrice: maxPriceValue,
+      minPrice: minPrice !== undefined ? minPriceValue : "",
+      maxPrice: maxPrice !== undefined ? maxPriceValue : "",
       sort,
     },
     error: errors.length > 0 ? errors.join(" ") : null,

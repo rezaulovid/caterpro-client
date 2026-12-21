@@ -7,6 +7,7 @@
 export interface GoogleProviderConfig {
   clientId: string
   clientSecret: string
+  prompt: "select_account"
 }
 
 /** Returns the Google OAuth credentials, or `null` when they are incomplete. */
@@ -16,7 +17,7 @@ export function getGoogleProviderConfig(): GoogleProviderConfig | null {
 
   if (!clientId || !clientSecret) return null
 
-  return { clientId, clientSecret }
+  return { clientId, clientSecret, prompt: "select_account" }
 }
 
 /** True when Google sign-in is fully configured on the server. */

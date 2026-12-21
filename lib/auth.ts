@@ -23,6 +23,16 @@ if (!uri) {
   throw new Error("Missing MONGODB_URI environment variable");
 }
 
+const betterAuthUrl = process.env.BETTER_AUTH_URL?.trim();
+if (!betterAuthUrl) {
+  throw new Error("Missing BETTER_AUTH_URL environment variable");
+}
+
+const betterAuthSecret = process.env.BETTER_AUTH_SECRET?.trim();
+if (!betterAuthSecret) {
+  throw new Error("Missing BETTER_AUTH_SECRET environment variable");
+}
+
 const client = new MongoClient(uri, {
   maxPoolSize: 10,
 });
@@ -81,6 +91,8 @@ const SIGN_UP_EMAIL_PATH = "/sign-up/email";
 const googleProvider = getGoogleProviderConfig();
 
 export const auth = betterAuth({
+  baseURL: betterAuthUrl,
+  secret: betterAuthSecret,
   database: mongodbAdapter(db, {
     client,
     // The project's default MongoDB connection is a standalone local server,
@@ -92,6 +104,11 @@ export const auth = betterAuth({
     enabled: true,
     minPasswordLength: PASSWORD_MIN_LENGTH,
     maxPasswordLength: PASSWORD_MAX_LENGTH,
+  },
+  account: {
+    accountLinking: {
+      enabled: true,
+    },
   },
   user: {
     additionalFields: {
