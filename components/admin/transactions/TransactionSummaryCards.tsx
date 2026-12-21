@@ -44,45 +44,45 @@ export function TransactionSummaryCards({
 }: TransactionSummaryCardsProps) {
   const tiles: SummaryTile[] = [
     {
-      label: "Revenue received",
+      label: "Total Revenue Received",
       value: formatTaka(summary.revenueReceived),
       helper: `From ${formatNumber(summary.successfulTransactions)} paid ${
         summary.successfulTransactions === 1 ? "transaction" : "transactions"
-      }`,
+      }, net of refunded transactions`,
       icon: HandCoins,
       iconClass: ICON_STYLES.forest,
       title: formatTaka(summary.revenueReceived),
     },
     {
-      label: "Successful (paid)",
+      label: "Successful Transactions",
       value: formatNumber(summary.successful.count),
       helper: `${formatTaka(summary.successful.amount)} settled`,
       icon: BadgeCheck,
       iconClass: ICON_STYLES.success,
     },
     {
-      label: "Pending",
+      label: "Pending Transactions",
       value: formatNumber(summary.pending.count),
       helper: `${formatTaka(summary.pending.amount)} awaiting confirmation`,
       icon: Clock,
       iconClass: ICON_STYLES.warning,
     },
     {
-      label: "Failed",
+      label: "Failed Transactions",
       value: formatNumber(summary.failed.count),
       helper: `${formatTaka(summary.failed.amount)} declined or abandoned`,
       icon: CircleX,
       iconClass: ICON_STYLES.danger,
     },
     {
-      label: "Refunded",
+      label: "Refunded Transactions",
       value: formatNumber(summary.refunded.count),
       helper: `${formatTaka(summary.refunded.amount)} returned`,
       icon: RotateCcw,
       iconClass: ICON_STYLES.info,
     },
     {
-      label: "Awaiting payment",
+      label: "Completed Bookings Awaiting Payment",
       value: formatNumber(summary.awaitingPayment.count),
       helper: `${formatTaka(summary.awaitingPayment.amount)} from completed events`,
       icon: Hourglass,

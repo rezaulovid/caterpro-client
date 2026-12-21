@@ -12,7 +12,8 @@ import {
 import { getTransactionStatusTone } from "@/constants/admin"
 import { useAdminQuery } from "@/hooks/use-admin-api"
 import { formatDateTime, formatTaka } from "@/lib/admin-format"
-import type { AdminTransaction } from "@/types/admin"
+import { getPaymentStatusLabel } from "@/lib/payment-format"
+import type { AdminTransactionDetail } from "@/types/admin"
 
 import { AdminButton } from "../ui/Button"
 import { DetailEmpty, DetailGrid, DetailItem } from "../ui/Detail"
@@ -54,9 +55,12 @@ export function TransactionDetailDialog({
   onOpenChange,
 }: TransactionDetailDialogProps) {
   const open = transactionId !== null
-  const { data, error, isLoading, refresh } = useAdminQuery<AdminTransaction>(
-    transactionId ? `/transactions/${encodeURIComponent(transactionId)}` : null
-  )
+  const { data, error, isLoading, refresh } =
+    useAdminQuery<AdminTransactionDetail>(
+      transactionId
+        ? `/transactions/${encodeURIComponent(transactionId)}`
+        : null
+    )
 
   return (
     <Modal
@@ -84,8 +88,9 @@ export function TransactionDetailDialog({
         <div className="space-y-5" aria-busy={isLoading}>
           <InfoNotice icon={<Info aria-hidden="true" className="size-4" />}>
             <span className="font-semibold">Read-only record.</span> Payment
-            status changes only through verified payment-gateway callbacks.
-            Administrators can’t mark a payment as paid or refunded manually.
+            status changes only through verified payment-gateway results. The
+            current integration has no refund endpoint, so this dashboard
+            cannot initiate or record refunds.
           </InfoNotice>
 
           <div className="flex flex-col gap-4 rounded-2xl border border-admin-line bg-admin-cream/30 p-4 sm:flex-row sm:items-start sm:justify-between">
@@ -99,7 +104,7 @@ export function TransactionDetailDialog({
               </p>
               <div className="mt-2">
                 <StatusBadge tone={getTransactionStatusTone(data.status)} dot>
-                  {data.status}
+                  {getPaymentStatusLabel(data.status)}
                 </StatusBadge>
               </div>
               <p className="mt-2 text-[11px] leading-relaxed text-admin-muted">
@@ -150,12 +155,25 @@ export function TransactionDetailDialog({
                 </DetailItem>
                 <DetailItem label="Payment status">
                   <StatusBadge tone={getTransactionStatusTone(data.status)} dot>
-                    {data.status}
+                    {getPaymentStatusLabel(data.status)}
                   </StatusBadge>
                 </DetailItem>
                 <DetailItem label="Customer">{data.customer.name}</DetailItem>
+                <DetailItem label="Customer ID">
+                  <span className="font-mono text-xs break-all">
+                    {data.customer.id}
+                  </span>
+                </DetailItem>
+                <DetailItem label="Customer email">
+                  {data.customer.email ?? <DetailEmpty />}
+                </DetailItem>
                 <DetailItem label="Catering manager">
                   {data.manager.name}
+                </DetailItem>
+                <DetailItem label="Manager ID">
+                  <span className="font-mono text-xs break-all">
+                    {data.manager.id}
+                  </span>
                 </DetailItem>
                 <DetailItem label="Amount">
                   <span className="font-semibold tabular-nums">
@@ -196,6 +214,138 @@ export function TransactionDetailDialog({
               </DetailGrid>
             </div>
           </div>
+
+          <div className="space-y-3">
+            <h3 className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.14em] text-admin-muted uppercase">
+              <CalendarClock aria-hidden="true" className="size-3.5" />
+              Booking information
+            </h3>
+            <div className="rounded-2xl border border-admin-line p-4">
+              {data.booking ? (
+                <DetailGrid>
+                  <DetailItem label="Booking ID">
+                    <span className="font-semibold">{data.bookingNumber}</span>
+                  </DetailItem>
+                  <DetailItem label="Booking record ID">
+                    <span className="font-mono text-xs break-all">
+                      {data.booking.id}
+                    </span>
+                  </DetailItem>
+                  <DetailItem label="Event type">
+                    {data.booking.eventType}
+                  </DetailItem>
+                  <DetailItem label="Event date">
+                    {formatDateTime(data.booking.eventDate)}
+                  </DetailItem>
+                  <DetailItem label="Guest count">
+                    {data.booking.guestCount}
+                  </DetailItem>
+                  <DetailItem label="Location" full>
+                    {data.booking.location}
+                  </DetailItem>
+                  <DetailItem label="Booking status">
+                    {data.booking.status}
+                  </DetailItem>
+                  <DetailItem label="Booking payment status">
+                    {getPaymentStatusLabel(
+                      data.booking.paymentStatus,
+                      data.booking.status
+                    )}
+                  </DetailItem>
+                  <DetailItem label="Booking total">
+                    {formatTaka(data.booking.totalAmount)}
+                  </DetailItem>
+                </DetailGrid>
+              ) : (
+                <DetailEmpty />
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.14em] text-admin-muted uppercase">
+              <CreditCard aria-hidden="true" className="size-3.5" />
+              Package information
+            </h3>
+            <div className="rounded-2xl border border-admin-line p-4">
+              {data.package ? (
+                <DetailGrid>
+                  <DetailItem label="Package">
+                    <span className="font-semibold">{data.package.name}</span>
+                  </DetailItem>
+                  <DetailItem label="Package ID">
+                    <span className="font-mono text-xs break-all">
+                      {data.package.packageId}
+                    </span>
+                  </DetailItem>
+                  <DetailItem label="Category">
+                    {data.package.categoryName}
+                  </DetailItem>
+                  <DetailItem label="Price per person">
+                    {formatTaka(data.package.pricePerPerson)}
+                  </DetailItem>
+                  <DetailItem label="Minimum guests">
+                    {data.package.minimumGuests}
+                  </DetailItem>
+                  <DetailItem label="Description" full>
+                    {data.package.description}
+                  </DetailItem>
+                </DetailGrid>
+              ) : (
+                <DetailEmpty />
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.14em] text-admin-muted uppercase">
+              <Hash aria-hidden="true" className="size-3.5" />
+              Gateway verification
+            </h3>
+            <div className="rounded-2xl border border-admin-line p-4">
+              <DetailGrid>
+                <DetailItem label="Verification result">
+                  <StatusBadge
+                    tone={
+                      data.gatewayVerification.result === "Verified"
+                        ? "success"
+                        : data.gatewayVerification.result === "Pending"
+                          ? "warning"
+                          : "danger"
+                    }
+                    dot
+                  >
+                    {data.gatewayVerification.result}
+                  </StatusBadge>
+                </DetailItem>
+                <DetailItem label="Gateway validation status">
+                  {data.gatewayVerification.status ?? <DetailEmpty />}
+                </DetailItem>
+                <DetailItem label="Gateway transaction reference">
+                  {data.gatewayVerification.transactionReference ?? (
+                    <DetailEmpty />
+                  )}
+                </DetailItem>
+                <DetailItem label="Validation ID">
+                  {data.gatewayVerification.validationId ?? <DetailEmpty />}
+                </DetailItem>
+                <DetailItem label="Verified at">
+                  {data.gatewayVerification.verifiedAt ? (
+                    formatDateTime(data.gatewayVerification.verifiedAt)
+                  ) : (
+                    <DetailEmpty />
+                  )}
+                </DetailItem>
+              </DetailGrid>
+            </div>
+          </div>
+
+          {data.status === "Refunded" ? (
+            <InfoNotice tone="warning" icon={<Info aria-hidden="true" className="size-4" />}>
+              This transaction is recorded as Refunded. The current integration
+              does not store a gateway refund reference or refund timestamp.
+            </InfoNotice>
+          ) : null}
         </div>
       ) : null}
     </Modal>

@@ -3,7 +3,8 @@
 import { Eye } from "lucide-react"
 
 import { getTransactionStatusTone } from "@/constants/admin"
-import { formatDate, formatDateTime, formatTaka } from "@/lib/admin-format"
+import { formatDateTime, formatTaka } from "@/lib/admin-format"
+import { getPaymentStatusLabel } from "@/lib/payment-format"
 import { cn } from "@/lib/utils"
 import type { AdminTransaction } from "@/types/admin"
 
@@ -28,17 +29,18 @@ export function TransactionTable({
   onView,
 }: TransactionTableProps) {
   return (
-    <table className={cn(tableClasses, "min-w-[1180px]")}>
+    <table className={cn(tableClasses, "min-w-[1380px]")}>
       <thead className={theadClasses}>
         <tr>
-          <th className={thClasses}>Transaction</th>
-          <th className={thClasses}>Booking</th>
-          <th className={thClasses}>Customer</th>
-          <th className={thClasses}>Manager</th>
-          <th className={thClasses}>Method</th>
-          <th className={cn(thClasses, "text-right")}>Amount</th>
-          <th className={thClasses}>Status</th>
-          <th className={thClasses}>Paid at</th>
+          <th className={thClasses}>Transaction ID</th>
+          <th className={thClasses}>Booking ID</th>
+          <th className={thClasses}>Customer Name</th>
+          <th className={thClasses}>Catering Manager</th>
+          <th className={thClasses}>Package Name</th>
+          <th className={cn(thClasses, "text-right")}>Payment Amount</th>
+          <th className={thClasses}>Payment Method</th>
+          <th className={thClasses}>Transaction date</th>
+          <th className={thClasses}>Payment Status</th>
           <th className={cn(thClasses, "text-right")}>Actions</th>
         </tr>
       </thead>
@@ -51,9 +53,6 @@ export function TransactionTable({
                 title={transaction.transactionId}
               >
                 {transaction.transactionId}
-              </p>
-              <p className="mt-1 text-[11px] whitespace-nowrap text-admin-muted">
-                Created {formatDate(transaction.createdAt)}
               </p>
             </td>
             <td className={tdClasses}>
@@ -78,11 +77,11 @@ export function TransactionTable({
               </p>
             </td>
             <td className={tdClasses}>
-              <p className="text-[13px] whitespace-nowrap text-admin-ink">
-                {transaction.paymentMethod}
-              </p>
-              <p className="mt-0.5 text-[11px] text-admin-muted">
-                {transaction.currency}
+              <p
+                className="max-w-[180px] truncate text-[13px] text-admin-ink"
+                title={transaction.packageName ?? "Package unavailable"}
+              >
+                {transaction.packageName ?? "Package unavailable"}
               </p>
             </td>
             <td
@@ -94,16 +93,20 @@ export function TransactionTable({
               {formatTaka(transaction.amount)}
             </td>
             <td className={tdClasses}>
-              <StatusBadge tone={getTransactionStatusTone(transaction.status)} dot>
-                {transaction.status}
-              </StatusBadge>
+              <p className="text-[13px] whitespace-nowrap text-admin-ink">
+                {transaction.paymentMethod}
+              </p>
+              <p className="mt-0.5 text-[11px] text-admin-muted">
+                {transaction.currency}
+              </p>
+            </td>
+            <td className={cn(tdClasses, "whitespace-nowrap")}>
+              {formatDateTime(transaction.createdAt)}
             </td>
             <td className={tdClasses}>
-              <p className="text-[12px] whitespace-nowrap text-admin-muted">
-                {transaction.paidAt
-                  ? formatDateTime(transaction.paidAt)
-                  : "Not paid"}
-              </p>
+              <StatusBadge tone={getTransactionStatusTone(transaction.status)} dot>
+                {getPaymentStatusLabel(transaction.status)}
+              </StatusBadge>
             </td>
             <td className={tdClasses}>
               <div className="flex justify-end">

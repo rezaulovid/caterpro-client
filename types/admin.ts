@@ -286,6 +286,37 @@ export interface AdminTransaction {
   updatedAt: string
 }
 
+export interface AdminTransactionDetail extends AdminTransaction {
+  customer: { id: string; name: string; email: string | null }
+  booking: {
+    id: string
+    eventType: string
+    eventDate: string
+    location: string
+    guestCount: number
+    totalAmount: number
+    status: BookingStatus
+    paymentStatus: PaymentStatus
+  } | null
+  package: {
+    packageId: string
+    name: string
+    description: string
+    image: string
+    categoryName: string
+    categorySlug: string
+    pricePerPerson: number
+    minimumGuests: number
+  } | null
+  gatewayVerification: {
+    result: "Verified" | "Pending" | "Not verified"
+    validationId: string | null
+    transactionReference: string | null
+    status: string | null
+    verifiedAt: string | null
+  }
+}
+
 export interface StatusAmountSummary {
   count: number
   amount: number
@@ -529,5 +560,8 @@ export interface TransactionListParams extends AdminListParams {
   status?: TransactionStatus
   managerId?: string
   bookingId?: string
+  paymentMethod?: string
+  dateFrom?: string
+  dateTo?: string
   sort?: "newest" | "oldest" | "amount-desc" | "amount-asc"
 }
