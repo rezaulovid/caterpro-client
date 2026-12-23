@@ -7,7 +7,6 @@ import { AdminButton, adminButtonVariants } from "@/components/admin/ui/Button"
 import { Skeleton } from "@/components/admin/ui/States"
 import { ToastProvider } from "@/components/admin/ui/Toast"
 import {
-  BookingDetailsBackLink,
   BookingSummaryCard,
   PaymentMethodCard,
   PaymentPageHeader,
@@ -79,7 +78,7 @@ function PaymentPageContent({ bookingId }: { bookingId: string }) {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5 px-4 py-6 sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
-      <PaymentPageHeader />
+      <PaymentPageHeader booking={booking ?? undefined} />
 
       {!validBookingId ? (
         <PaymentStatusDisplay
@@ -254,10 +253,6 @@ function PaymentContent({
             message="Payment is not currently available for this booking. Return to booking details and try again after its status updates, or contact CaterPro support if you believe this is an error."
           />
         )}
-
-        <div className="flex justify-center border-t border-admin-line/80 pt-4">
-          <BookingDetailsBackLink bookingId={booking.id} />
-        </div>
 
         {booking.paymentStatus === "Paid" ? (
           <p className="sr-only">Payment Successful</p>

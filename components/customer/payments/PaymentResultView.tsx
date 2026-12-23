@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/admin/ui/States"
 import { useToast } from "@/components/admin/ui/Toast"
 import { customerRoutes } from "@/constants/customer"
 import { useCustomerQuery } from "@/hooks/use-customer-api"
+import { formatDateTime, formatTaka } from "@/lib/admin-format"
 import { buildCustomerQueryString } from "@/lib/customer-api"
 import { getPaymentStatusLabel } from "@/lib/payment-format"
 import { cn } from "@/lib/utils"
@@ -158,11 +159,38 @@ export function PaymentResultView({ kind }: PaymentResultViewProps) {
           ? kind === "cancelled"
             ? "cancelled"
             : "failed"
-          : "pending"
+          : kind === "cancelled"
+            ? "cancelled"
+            : kind === "failed"
+              ? "failed"
+              : "pending"
   const reason =
     transaction?.status === "Failed" ? transaction.failureReason : null
   const copy = OUTCOME_COPY[outcome]
   const OutcomeIcon = copy.icon
+  const announcedOutcome = useRef<PaymentOutcome | null>(null)
+
+  useEffect(() => {
+    if (announcedOutcome.current === outcome) return
+    announcedOutcome.current = outcome
+
+    if (outcome === "success") {
+      toast({
+        title: "Payment successful",
+        description: "SSLCommerz payment was verified by CaterPro.",
+        variant: "success",
+      })
+    } else if (outcome === "failed" || outcome === "cancelled") {
+      toast({
+        title: outcome === "cancelled" ? "Payment cancelled" : "Payment failed",
+        description:
+          outcome === "cancelled"
+            ? "The secure checkout was cancelled."
+            : "The payment was not completed.",
+        variant: "error",
+      })
+    }
+  }, [outcome, toast, transactionId])
 
   const handleCopyTransactionId = async () => {
     if (!transactionId) return
@@ -277,6 +305,41 @@ export function PaymentResultView({ kind }: PaymentResultViewProps) {
                       </span>
                     </dd>
                   </div>
+
+                  {transaction ? (
+                    <>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-admin-line/70 pt-3">
+                        <dt className="text-[10.5px] font-bold tracking-[0.12em] text-admin-muted uppercase">
+                          Booking ID
+                        </dt>
+                        <dd className="text-right text-[13px] font-semibold text-admin-ink">
+                          {transaction.bookingNumber}
+                        </dd>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-admin-line/70 pt-3">
+                        <dt className="text-[10.5px] font-bold tracking-[0.12em] text-admin-muted uppercase">
+                          {transaction.status === "Paid"
+                            ? "Paid Amount"
+                            : "Amount"}
+                        </dt>
+                        <dd className="text-right text-[13px] font-semibold text-admin-ink">
+                          {transaction.currency === "BDT"
+                            ? formatTaka(transaction.amount)
+                            : `${transaction.amount.toLocaleString("en-BD", { maximumFractionDigits: 2 })} ${transaction.currency}`}
+                        </dd>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-admin-line/70 pt-3">
+                        <dt className="text-[10.5px] font-bold tracking-[0.12em] text-admin-muted uppercase">
+                          Transaction Date
+                        </dt>
+                        <dd className="text-right text-[13px] font-medium text-admin-ink">
+                          {formatDateTime(
+                            transaction.paidAt ?? transaction.createdAt
+                          )}
+                        </dd>
+                      </div>
+                    </>
+                  ) : null}
 
                   {transactionId ? (
                     <div className="border-t border-admin-line/70 pt-3">

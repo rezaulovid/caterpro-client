@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
+import { ToastProvider } from "@/components/admin/ui/Toast"
 import {
   PaymentResultFallback,
   PaymentResultView,
@@ -14,8 +15,10 @@ export const metadata: Metadata = {
 /** `/payment/failed` — SSLCommerz failure redirect target. */
 export default function PaymentFailedPage() {
   return (
-    <Suspense fallback={<PaymentResultFallback />}>
-      <PaymentResultView kind="failed" />
-    </Suspense>
+    <ToastProvider>
+      <Suspense fallback={<PaymentResultFallback />}>
+        <PaymentResultView kind="failed" />
+      </Suspense>
+    </ToastProvider>
   )
 }

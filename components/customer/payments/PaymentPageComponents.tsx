@@ -7,21 +7,31 @@ import {
   CircleAlert,
   Clock3,
   CreditCard,
+  Hash,
   Info,
   LockKeyhole,
+  Mail,
   MapPin,
   ShieldCheck,
+  UserRound,
   UsersRound,
 } from "lucide-react"
 
 import { AdminButton, adminButtonVariants } from "@/components/admin/ui/Button"
+import { StatusBadge } from "@/components/admin/ui/StatusBadge"
 import { PackageImage } from "@/components/customer/packages/PackageImage"
+import { getPaymentStatusTone } from "@/constants/admin"
 import { customerBookingDetailsRoute } from "@/constants/customer"
 import { formatDate, formatNumber, formatTaka } from "@/lib/admin-format"
+import { getPaymentStatusLabel } from "@/lib/payment-format"
 import { cn } from "@/lib/utils"
 import type { CustomerBooking } from "@/types/customer"
 
-export function PaymentPageHeader() {
+export function PaymentPageHeader({
+  booking,
+}: {
+  booking?: CustomerBooking
+}) {
   return (
     <header className="relative isolate overflow-hidden rounded-[1.4rem] bg-admin-forest px-5 py-6 text-admin-ivory shadow-admin-pop sm:px-8 sm:py-7 lg:px-10">
       <div
@@ -38,8 +48,26 @@ export function PaymentPageHeader() {
             Complete Your Payment
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-admin-cream/85 sm:text-base">
-            Secure and hassle-free payment with SSLCommerz.
+            Securely complete your catering booking.
           </p>
+          {booking ? (
+            <div className="mt-4 flex flex-wrap items-center gap-2.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-admin-cream/85">
+                <Hash aria-hidden="true" className="size-3.5" />
+                Booking {booking.bookingNumber}
+              </span>
+              <StatusBadge
+                tone={getPaymentStatusTone(booking.paymentStatus)}
+                dot
+              >
+                {getPaymentStatusLabel(
+                  booking.paymentStatus,
+                  booking.status
+                )}
+              </StatusBadge>
+              <BookingDetailsBackLink bookingId={booking.id} />
+            </div>
+          ) : null}
         </div>
         <div className="flex max-w-sm items-center gap-3 border-t border-white/20 pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-6">
           <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/10">
@@ -91,6 +119,21 @@ export function BookingSummaryCard({ booking }: { booking: CustomerBooking }) {
       </div>
 
       <dl className="mt-5 space-y-3 border-t border-admin-line/80 pt-4 text-[13px]">
+        <SummaryRow
+          icon={Hash}
+          label="Booking ID"
+          value={booking.bookingNumber}
+        />
+        <SummaryRow
+          icon={UserRound}
+          label="Customer"
+          value={booking.customer.name}
+        />
+        <SummaryRow
+          icon={Mail}
+          label="Contact"
+          value={booking.customer.email}
+        />
         <SummaryRow
           icon={UsersRound}
           label="Guest count"
@@ -212,16 +255,58 @@ export function PaymentMethodCard({ children }: { children: ReactNode }) {
 
 export function PaymentSecurityNotice() {
   return (
-    <p className="mt-3 flex items-start gap-2.5 rounded-xl border border-admin-line bg-admin-cream/45 px-3.5 py-3 text-xs leading-relaxed text-admin-muted">
-      <LockKeyhole
+    <div className="mt-3 space-y-2.5">
+      <div className="grid gap-2 sm:grid-cols-3">
+        <SecurityPoint
+          icon={ShieldCheck}
+          title="Secure Payment"
+          description="Protected checkout"
+        />
+        <SecurityPoint
+          icon={LockKeyhole}
+          title="Encrypted"
+          description="Secure transaction"
+        />
+        <SecurityPoint
+          icon={CreditCard}
+          title="Trusted Gateway"
+          description="SSLCommerz hosted"
+        />
+      </div>
+      <p className="flex items-start gap-2.5 rounded-xl border border-admin-line bg-admin-cream/45 px-3.5 py-3 text-xs leading-relaxed text-admin-muted">
+        <LockKeyhole
+          aria-hidden="true"
+          className="mt-0.5 size-4 shrink-0 text-admin-forest"
+        />
+        <span>
+          CaterPro never collects or stores card credentials. Payment details
+          are entered only on SSLCommerz’s hosted checkout.
+        </span>
+      </p>
+    </div>
+  )
+}
+
+function SecurityPoint({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: typeof ShieldCheck
+  title: string
+  description: string
+}) {
+  return (
+    <div className="rounded-xl border border-admin-line bg-admin-cream/35 px-3 py-3">
+      <Icon
         aria-hidden="true"
-        className="mt-0.5 size-4 shrink-0 text-admin-forest"
+        className="size-4 text-admin-forest"
       />
-      <span>
-        CaterPro never collects or stores card credentials. Payment details are
-        entered only on SSLCommerz’s hosted checkout.
-      </span>
-    </p>
+      <p className="mt-2 text-[11px] font-semibold text-admin-ink">{title}</p>
+      <p className="mt-0.5 text-[10px] leading-relaxed text-admin-muted">
+        {description}
+      </p>
+    </div>
   )
 }
 

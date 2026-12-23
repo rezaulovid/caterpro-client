@@ -1,4 +1,5 @@
 import { buildQueryString, type QueryValue } from "@/lib/admin-api"
+import { redirectExpiredSession } from "@/lib/session-expiry"
 import type { Pagination } from "@/types/admin"
 
 /**
@@ -88,6 +89,7 @@ export async function managerRequest<T>(
     : null
 
   if (!response.ok) {
+    if (response.status === 401) redirectExpiredSession()
     const errorBody =
       isRecord(payload) && isRecord(payload.error) ? payload.error : null
     const message =

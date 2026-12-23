@@ -31,7 +31,7 @@ export function useInitiatePayment() {
           variant: "info",
         })
         // Hosted gateway checkout — the backend verifies the result on return.
-        window.location.assign(result.gatewayUrl)
+        window.location.replace(result.gatewayUrl)
       } catch (error) {
         toast({
           title: "Payment could not be started",

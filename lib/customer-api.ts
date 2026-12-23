@@ -1,4 +1,5 @@
 import type { Pagination } from "@/types/customer"
+import { redirectExpiredSession } from "@/lib/session-expiry"
 
 /**
  * Browser-side customer API client. Every request goes through the same-origin
@@ -99,6 +100,7 @@ export async function customerRequest<T>(
     : null
 
   if (!response.ok) {
+    if (response.status === 401) redirectExpiredSession()
     const errorBody =
       isRecord(payload) && isRecord(payload.error) ? payload.error : null
     const message =

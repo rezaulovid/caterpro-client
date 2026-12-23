@@ -40,7 +40,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   // Any `?error=` on this route comes from the Google OAuth callback. Only a
   // fixed, pre-written message is shown — query text is never rendered.
   const errorParam = Array.isArray(params.error) ? params.error[0] : params.error
-  const initialError = errorParam ? getGoogleSignInErrorMessage() : null
+  const reasonParam = Array.isArray(params.reason)
+    ? params.reason[0]
+    : params.reason
+  const initialError =
+    reasonParam === "session-expired"
+      ? "Your session has expired. Please sign in again."
+      : errorParam
+        ? getGoogleSignInErrorMessage()
+        : null
 
   return (
     <AuthPageShell
