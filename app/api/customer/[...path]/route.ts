@@ -27,7 +27,7 @@ const API_BASE = (
   "http://localhost:5000"
 ).replace(/\/+$/, "")
 
-const ALLOWED_METHODS = new Set(["GET", "POST", "PATCH"])
+const ALLOWED_METHODS = new Set(["GET", "POST", "PATCH", "DELETE"])
 
 const OBJECT_ID = "[a-f0-9]{24}"
 
@@ -37,6 +37,10 @@ const ALLOWED_ROUTES: ReadonlyArray<{ method: string; pattern: RegExp }> = [
   { method: "GET", pattern: /^bookings$/ },
   { method: "POST", pattern: /^bookings$/ },
   { method: "GET", pattern: new RegExp(`^bookings/${OBJECT_ID}$`, "i") },
+  {
+    method: "GET",
+    pattern: new RegExp(`^bookings/${OBJECT_ID}/pdf$`, "i"),
+  },
   { method: "PATCH", pattern: new RegExp(`^bookings/${OBJECT_ID}/cancel$`, "i") },
   { method: "GET", pattern: /^packages$/ },
   { method: "GET", pattern: new RegExp(`^packages/${OBJECT_ID}$`, "i") },
@@ -51,6 +55,12 @@ const ALLOWED_ROUTES: ReadonlyArray<{ method: string; pattern: RegExp }> = [
   {
     method: "PATCH",
     pattern: new RegExp(`^notifications/${OBJECT_ID}/read$`, "i"),
+  },
+  { method: "GET", pattern: /^wishlist$/ },
+  { method: "POST", pattern: /^wishlist$/ },
+  {
+    method: "DELETE",
+    pattern: new RegExp(`^wishlist/${OBJECT_ID}$`, "i"),
   },
 ]
 
@@ -149,9 +159,10 @@ async function proxy(request: NextRequest, context: RouteContext) {
   )
   target.search = request.nextUrl.search
 
+  const wantsPdf = joined.endsWith("/pdf")
   const headers = new Headers({
     Authorization: `Bearer ${token}`,
-    Accept: "application/json",
+    Accept: wantsPdf ? "application/pdf, application/json" : "application/json",
   })
   const init: RequestInit = {
     method,
@@ -170,6 +181,23 @@ async function proxy(request: NextRequest, context: RouteContext) {
 
   try {
     const upstream = await fetch(target, init)
+    const contentType = upstream.headers.get("content-type") ?? ""
+
+    if (contentType.toLowerCase().includes("application/pdf")) {
+      const disposition =
+        upstream.headers.get("content-disposition") ??
+        'attachment; filename="CaterPro-Booking.pdf"'
+      const safeDisposition = disposition.replace(/[\r\n]/g, "")
+      return new NextResponse(await upstream.arrayBuffer(), {
+        status: upstream.status,
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": safeDisposition,
+          "Cache-Control": "no-store",
+        },
+      })
+    }
+
     const text = await upstream.text()
 
     let body: string
@@ -211,5 +239,9 @@ export function POST(request: NextRequest, context: RouteContext) {
 }
 
 export function PATCH(request: NextRequest, context: RouteContext) {
+  return proxy(request, context)
+}
+
+export function DELETE(request: NextRequest, context: RouteContext) {
   return proxy(request, context)
 }

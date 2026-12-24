@@ -33,6 +33,7 @@ export interface CustomerEnvelope<T> {
   data: T
   pagination?: Pagination
   unreadCount?: number
+  packageIds?: string[]
 }
 
 export type CustomerQueryValue = string | number | boolean | undefined | null
@@ -130,6 +131,45 @@ export async function customerFetch<T>(
 ): Promise<T> {
   const envelope = await customerRequest<T>(path, init)
   return envelope.data
+}
+
+/** Downloads a binary file (such as a booking confirmation PDF) through the proxy. */
+export async function customerDownloadFile(
+  path: string
+): Promise<{ blob: Blob; filename: string }> {
+  const normalized = path.startsWith("/") ? path : `/${path}`
+  let response: Response
+  try {
+    response = await fetch(`/api/customer${normalized}`, {
+      credentials: "same-origin",
+      cache: "no-store",
+    })
+  } catch {
+    throw new CustomerApiError(
+      "Unable to reach the CaterPro service. Check your connection and try again.",
+      0,
+      "NETWORK_ERROR"
+    )
+  }
+
+  if (!response.ok) {
+    if (response.status === 401) redirectExpiredSession()
+    const payload: unknown = await response.json().catch(() => null)
+    const errorBody =
+      isRecord(payload) && isRecord(payload.error) ? payload.error : null
+    const message =
+      typeof errorBody?.message === "string" && errorBody.message.trim()
+        ? errorBody.message
+        : defaultMessage(response.status)
+    const code =
+      typeof errorBody?.code === "string" ? errorBody.code : "REQUEST_FAILED"
+    throw new CustomerApiError(message, response.status, code, errorBody?.details)
+  }
+
+  const disposition = response.headers.get("content-disposition") ?? ""
+  const match = /filename="?([^";]+)"?/i.exec(disposition)
+  const filename = match?.[1]?.trim() || "CaterPro-Booking.pdf"
+  return { blob: await response.blob(), filename }
 }
 
 export function getCustomerErrorMessage(error: unknown): string {
