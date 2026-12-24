@@ -136,7 +136,7 @@ export function PackageDetailDialog({
               </div>
               <p className="mt-3 text-[11px] text-admin-muted">
                 Created {formatDateTime(pkg.createdAt)} · Updated{" "}
-                formatDateTime(pkg.updatedAt)
+                {formatDateTime(pkg.updatedAt)}
               </p>
             </div>
           </div>

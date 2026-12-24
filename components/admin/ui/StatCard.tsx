@@ -15,7 +15,7 @@ export interface StatCardProps {
   changeCaption?: string
   sparkline?: readonly number[]
   /** Icon tint preset; maps to soft, premium accents. */
-  tone?: "forest" | "orange" | "gold" | "blue" | "plum" | "sage"
+  tone?: "forest" | "orange" | "gold" | "blue" | "plum" | "sage" | "danger"
   className?: string
 }
 
@@ -43,6 +43,10 @@ const TONE_STYLES = {
   sage: {
     icon: "bg-[#e9f2ed] text-[#35735f]",
     line: "#35735f",
+  },
+  danger: {
+    icon: "bg-[#fdeceb] text-[#b33838]",
+    line: "#b33838",
   },
 } as const
 

@@ -7,11 +7,13 @@
 import type {
   AdminBooking,
   AdminPackage,
+  AdminTransactionSummary,
   AwaitingPaymentSummary,
   BookingListParams,
   ManagerProfile as AdminManagerProfile,
   MonthlyCountPoint,
   MonthlyRevenuePoint,
+  PopularPackage,
   ProfileActivityEntry,
   StatusDistributionPoint,
   TransactionStatus,
@@ -31,13 +33,18 @@ export type ManagerSessionUser = {
 
 export interface ManagerOverview {
   totalPackages: number
+  availablePackages: number
+  unavailablePackages: number
   totalBookingRequests: number
   pendingRequests: number
   confirmedBookings: number
+  rejectedBookings: number
   completedEvents: number
   totalRevenueReceived: number
   successfulTransactions: number
   pendingTransactions: number
+  transactions: AdminTransactionSummary
+  popularPackages: PopularPackage[]
   awaitingPayment: AwaitingPaymentSummary
   monthlyRevenue: MonthlyRevenuePoint[]
   monthlyBookings: MonthlyCountPoint[]
@@ -118,6 +125,8 @@ export interface ManagerPaymentListParams {
   search?: string
   status?: TransactionStatus
   bookingId?: string
+  dateFrom?: string
+  dateTo?: string
   sort?: "newest" | "oldest" | "amount-desc" | "amount-asc"
 }
 

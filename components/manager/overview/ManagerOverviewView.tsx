@@ -23,6 +23,7 @@ import {
 
 import { BookingDonutChart } from "@/components/admin/charts/BookingDonutChart"
 import { MonthlyTrendChart } from "@/components/admin/charts/MonthlyTrendChart"
+import { PopularPackagesPanel } from "@/components/admin/shared/PopularPackagesPanel"
 import { Avatar } from "@/components/admin/ui/Avatar"
 import { AdminButton, adminButtonVariants } from "@/components/admin/ui/Button"
 import { PageHeader } from "@/components/admin/ui/PageHeader"
@@ -117,6 +118,42 @@ function PanelError({
         <RefreshCw aria-hidden="true" className="size-3.5" />
         Try again
       </AdminButton>
+    </div>
+  )
+}
+
+function BreakdownRow({
+  label,
+  count,
+  amount,
+  dotClass,
+}: {
+  label: string
+  count: number
+  amount?: number
+  dotClass: string
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-b border-admin-line/60 py-2.5 last:border-b-0 last:pb-0 first:pt-0">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span
+          aria-hidden="true"
+          className={cn("size-2 shrink-0 rounded-full", dotClass)}
+        />
+        <span className="truncate text-[13px] font-medium text-admin-ink">
+          {label}
+        </span>
+      </div>
+      <div className="flex shrink-0 items-baseline gap-3 text-right">
+        {amount !== undefined ? (
+          <span className="text-[11.5px] tabular-nums text-admin-muted">
+            {formatTaka(amount)}
+          </span>
+        ) : null}
+        <span className="text-[13px] font-semibold tabular-nums text-admin-ink">
+          {formatNumber(count)}
+        </span>
+      </div>
     </div>
   )
 }
@@ -271,14 +308,14 @@ export function ManagerOverviewView() {
               value={formatNumber(overview.totalPackages)}
               icon={Package}
               tone="forest"
-              helper="Active packages (archived excluded)"
+              helper={`${formatNumber(overview.availablePackages)} available · ${formatNumber(overview.unavailablePackages)} unavailable`}
             />
             <StatCard
               label="Total Booking Requests"
               value={formatNumber(overview.totalBookingRequests)}
               icon={CalendarCheck}
               tone="orange"
-              helper={`${formatNumber(overview.pendingRequests)} awaiting your review`}
+              helper={`${formatNumber(overview.pendingRequests)} pending · ${formatNumber(overview.rejectedBookings)} rejected`}
             />
             <StatCard
               label="Confirmed Bookings"
@@ -308,6 +345,97 @@ export function ManagerOverviewView() {
               tone="plum"
               helper={`${formatTaka(overview.awaitingPayment.amount)} not yet received`}
             />
+          </div>
+
+          {/* Explicit status and payment breakdowns */}
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+            <SectionCard
+              title="Packages & Bookings Breakdown"
+              description="Availability of your packages and counts across every booking status."
+              icon={BarChart3}
+              className="xl:col-span-5"
+              bodyClassName="px-5 pt-3 pb-5 sm:px-6"
+            >
+              <div className="divide-y divide-admin-line/70">
+                <BreakdownRow
+                  label="Available packages"
+                  count={overview.availablePackages}
+                  dotClass="bg-[#35735f]"
+                />
+                <BreakdownRow
+                  label="Unavailable packages"
+                  count={overview.unavailablePackages}
+                  dotClass="bg-admin-muted"
+                />
+                <BreakdownRow
+                  label="Pending requests"
+                  count={overview.pendingRequests}
+                  dotClass="bg-admin-orange"
+                />
+                <BreakdownRow
+                  label="Confirmed bookings"
+                  count={overview.confirmedBookings}
+                  dotClass="bg-[#3c6f9c]"
+                />
+                <BreakdownRow
+                  label="Rejected bookings"
+                  count={overview.rejectedBookings}
+                  dotClass="bg-[#b33838]"
+                />
+                <BreakdownRow
+                  label="Completed events"
+                  count={overview.completedEvents}
+                  dotClass="bg-[#35735f]"
+                />
+              </div>
+            </SectionCard>
+
+            <SectionCard
+              title="Payment & Revenue Breakdown"
+              description="Gateway transaction outcomes across your bookings. Only verified Paid transactions count as received revenue."
+              icon={Wallet}
+              className="xl:col-span-7"
+              bodyClassName="px-5 pt-3 pb-5 sm:px-6"
+            >
+              <div className="divide-y divide-admin-line/70">
+                <BreakdownRow
+                  label="Revenue received"
+                  count={overview.transactions.successfulTransactions}
+                  amount={overview.transactions.revenueReceived}
+                  dotClass="bg-[#35735f]"
+                />
+                <BreakdownRow
+                  label="Successful transactions"
+                  count={overview.transactions.successful.count}
+                  amount={overview.transactions.successful.amount}
+                  dotClass="bg-[#116b44]"
+                />
+                <BreakdownRow
+                  label="Pending transactions"
+                  count={overview.transactions.pending.count}
+                  amount={overview.transactions.pending.amount}
+                  dotClass="bg-admin-orange"
+                />
+                <BreakdownRow
+                  label="Failed transactions"
+                  count={overview.transactions.failed.count}
+                  amount={overview.transactions.failed.amount}
+                  dotClass="bg-[#b33838]"
+                />
+                <BreakdownRow
+                  label="Refunded transactions"
+                  count={overview.transactions.refunded.count}
+                  amount={overview.transactions.refunded.amount}
+                  dotClass="bg-[#6b55ad]"
+                />
+                <BreakdownRow
+                  label="Completed events awaiting payment"
+                  count={overview.awaitingPayment.count}
+                  amount={overview.awaitingPayment.amount}
+                  dotClass="bg-[#b07a1e]"
+                />
+              </div>
+            </SectionCard>
           </div>
 
           {/* Charts */}
@@ -493,7 +621,7 @@ export function ManagerOverviewView() {
               description="Latest gateway transactions for your bookings."
               icon={ReceiptText}
               action={<PanelLink href={managerRoutes.payments}>View payments</PanelLink>}
-              className="xl:col-span-8"
+              className="xl:col-span-7"
             >
               {paymentsQuery.isLoading && !paymentsQuery.data ? (
                 <PanelLoadingRows rows={4} />
@@ -568,14 +696,23 @@ export function ManagerOverviewView() {
               )}
             </SectionCard>
 
+            <PopularPackagesPanel
+              packages={overview.popularPackages}
+              title="Most Popular Packages"
+              description="Your catering packages ranked by total bookings."
+              href={managerRoutes.packages}
+              actionLabel="All packages"
+              className="xl:col-span-5"
+            />
+
             {/* Quick actions */}
             <SectionCard
               title="Quick Actions"
               description="Shortcuts to the tasks you do most."
               icon={Zap}
-              className="xl:col-span-4"
+              className="xl:col-span-12"
             >
-              <div className="space-y-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <Link
                   href={`${managerRoutes.packages}?new=1`}
                   className="group flex items-start gap-3 rounded-2xl border border-admin-orange/30 bg-admin-orange-soft/45 p-4 transition-colors hover:border-admin-orange/60 hover:bg-admin-orange-soft/70 focus-visible:ring-2 focus-visible:ring-admin-orange/40 focus-visible:outline-none"

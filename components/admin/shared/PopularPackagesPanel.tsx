@@ -17,6 +17,9 @@ export interface PopularPackagesPanelProps {
   title?: string
   description?: string
   className?: string
+  /** Defaults to the admin catalogue; manager views pass their own route. */
+  href?: string
+  actionLabel?: string
 }
 
 const RANK_STYLES = [
@@ -31,6 +34,8 @@ export function PopularPackagesPanel({
   title = "Popular packages",
   description = "The catering packages customers book the most.",
   className,
+  href = adminRoutes.packages,
+  actionLabel = "All packages",
 }: PopularPackagesPanelProps) {
   return (
     <SectionCard
@@ -41,10 +46,10 @@ export function PopularPackagesPanel({
       bodyClassName="px-5 pt-4 pb-5 sm:px-6"
       action={
         <Link
-          href={adminRoutes.packages}
+          href={href}
           className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-admin-forest transition-colors hover:bg-admin-forest-soft focus-visible:ring-2 focus-visible:ring-admin-forest/25 focus-visible:outline-none"
         >
-          All packages
+          {actionLabel}
           <ArrowUpRight aria-hidden="true" className="size-3.5" />
         </Link>
       }

@@ -9,9 +9,11 @@ import {
   Eye,
   FilterX,
   RefreshCw,
+  RotateCcw,
   SearchX,
   ShieldCheck,
   Wallet,
+  XCircle,
 } from "lucide-react"
 
 import { Avatar } from "@/components/admin/ui/Avatar"
@@ -21,7 +23,7 @@ import {
   FilterToolbar,
   InfoNotice,
 } from "@/components/admin/ui/FilterBar"
-import { Select } from "@/components/admin/ui/Field"
+import { Input, Select } from "@/components/admin/ui/Field"
 import { PageHeader } from "@/components/admin/ui/PageHeader"
 import { Pagination } from "@/components/admin/ui/Pagination"
 import { SearchInput } from "@/components/admin/ui/SearchInput"
@@ -91,14 +93,25 @@ const SORT_OPTIONS: ReadonlyArray<{ value: SortOption; label: string }> = [
   { value: "amount-asc", label: "Amount: low to high" },
 ]
 
-const SUMMARY_CARD_COUNT = 4
+const SUMMARY_CARD_COUNT = 6
+
+/** Converts a `YYYY-MM-DD` date input into a UTC-safe ISO boundary. */
+function dateInputToIso(
+  value: string,
+  boundary: "start" | "end"
+): string | undefined {
+  if (!value) return undefined
+  const time = boundary === "start" ? "00:00:00.000" : "23:59:59.999"
+  const date = new Date(`${value}T${time}`)
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
+}
 
 function SummarySkeleton() {
   return (
     <div
       role="status"
       aria-label="Loading payment summary"
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6"
     >
       {Array.from({ length: SUMMARY_CARD_COUNT }).map((_, index) => (
         <div
@@ -143,14 +156,26 @@ export function ManagerPaymentsView() {
   const [searchInput, setSearchInput] = useState("")
   const debouncedSearch = useDebouncedValue(searchInput.trim(), 350)
   const [status, setStatus] = useState<StatusFilter>("all")
+  const [dateFrom, setDateFrom] = useState("")
+  const [dateTo, setDateTo] = useState("")
   const [sort, setSort] = useState<SortOption>("newest")
   const [page, setPage] = useState(1)
+
+  const dateRangeInvalid = Boolean(dateFrom && dateTo && dateFrom > dateTo)
+  const parsedDateFrom = dateRangeInvalid
+    ? undefined
+    : dateInputToIso(dateFrom, "start")
+  const parsedDateTo = dateRangeInvalid
+    ? undefined
+    : dateInputToIso(dateTo, "end")
 
   const query = buildQueryString({
     page,
     limit: MANAGER_PAGE_SIZE,
     search: debouncedSearch || undefined,
     status: status === "all" ? undefined : status,
+    dateFrom: parsedDateFrom,
+    dateTo: parsedDateTo,
     sort,
   })
   const listQuery = useManagerQuery<PaymentListEnvelope>(`/payments${query}`, {
@@ -166,11 +191,17 @@ export function ManagerPaymentsView() {
   }
 
   const hasFilters =
-    debouncedSearch !== "" || status !== "all" || sort !== "newest"
+    debouncedSearch !== "" ||
+    status !== "all" ||
+    dateFrom !== "" ||
+    dateTo !== "" ||
+    sort !== "newest"
 
   const clearFilters = () => {
     setSearchInput("")
     setStatus("all")
+    setDateFrom("")
+    setDateTo("")
     setSort("newest")
     setPage(1)
   }
@@ -221,7 +252,7 @@ export function ManagerPaymentsView() {
           onRetry={overviewQuery.refresh}
         />
       ) : overview ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
           <StatCard
             label="Total Revenue Received"
             value={formatTaka(overview.totalRevenueReceived)}
@@ -231,23 +262,37 @@ export function ManagerPaymentsView() {
           />
           <StatCard
             label="Successful Transactions"
-            value={formatNumber(overview.successfulTransactions)}
+            value={formatNumber(overview.transactions.successful.count)}
             icon={CheckCircle2}
             tone="sage"
-            helper="Gateway-confirmed payments"
+            helper={`${formatTaka(overview.transactions.successful.amount)} received`}
           />
           <StatCard
             label="Pending Payments"
-            value={formatNumber(overview.pendingTransactions)}
+            value={formatNumber(overview.transactions.pending.count)}
             icon={Clock}
             tone="orange"
-            helper="Transactions awaiting gateway confirmation"
+            helper={`${formatTaka(overview.transactions.pending.amount)} awaiting confirmation`}
+          />
+          <StatCard
+            label="Failed Transactions"
+            value={formatNumber(overview.transactions.failed.count)}
+            icon={XCircle}
+            tone="danger"
+            helper={`${formatTaka(overview.transactions.failed.amount)} not received`}
+          />
+          <StatCard
+            label="Refunded Transactions"
+            value={formatNumber(overview.transactions.refunded.count)}
+            icon={RotateCcw}
+            tone="plum"
+            helper={`${formatTaka(overview.transactions.refunded.amount)} excluded from net revenue`}
           />
           <StatCard
             label="Completed Bookings Awaiting Payment"
             value={formatNumber(overview.awaitingPayment.count)}
             icon={CalendarClock}
-            tone="plum"
+            tone="gold"
             helper={`${formatTaka(overview.awaitingPayment.amount)} not yet received`}
           />
         </div>
@@ -396,7 +441,7 @@ export function ManagerPaymentsView() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
           <FilterField
             label="Search payments"
-            className="sm:col-span-2 lg:col-span-5"
+            className="sm:col-span-2 lg:col-span-6"
           >
             <SearchInput
               value={searchInput}
@@ -444,7 +489,37 @@ export function ManagerPaymentsView() {
             </Select>
           </FilterField>
 
-          <div className="flex items-end lg:col-span-1 lg:justify-end">
+          <FilterField label="Transaction date from" className="lg:col-span-3">
+            <Input
+              type="date"
+              value={dateFrom}
+              max={dateTo || undefined}
+              onChange={(event) => {
+                setDateFrom(event.target.value)
+                setPage(1)
+              }}
+              aria-label="Transaction date from"
+              aria-invalid={dateRangeInvalid}
+              style={{ colorScheme: "light" }}
+            />
+          </FilterField>
+
+          <FilterField label="Transaction date to" className="lg:col-span-3">
+            <Input
+              type="date"
+              value={dateTo}
+              min={dateFrom || undefined}
+              onChange={(event) => {
+                setDateTo(event.target.value)
+                setPage(1)
+              }}
+              aria-label="Transaction date to"
+              aria-invalid={dateRangeInvalid}
+              style={{ colorScheme: "light" }}
+            />
+          </FilterField>
+
+          <div className="flex items-end lg:col-span-6 lg:justify-end">
             <AdminButton
               variant="ghost"
               size="sm"
@@ -459,6 +534,12 @@ export function ManagerPaymentsView() {
             </AdminButton>
           </div>
         </div>
+
+        {dateRangeInvalid ? (
+          <p role="alert" className="mt-2 text-xs font-medium text-admin-danger">
+            Start date must be on or before end date.
+          </p>
+        ) : null}
 
         <p className="mt-3 text-xs text-admin-muted">
           <span className="font-semibold text-admin-ink">
@@ -482,7 +563,7 @@ export function ManagerPaymentsView() {
           <EmptyState
             icon={SearchX}
             title="No payments match your filters"
-            description="Try a different search term, transaction status or sort order."
+            description="Try a different search term, transaction status, date range or sort order."
             action={
               <AdminButton variant="secondary" size="sm" onClick={clearFilters}>
                 <FilterX aria-hidden="true" className="size-3.5" />
