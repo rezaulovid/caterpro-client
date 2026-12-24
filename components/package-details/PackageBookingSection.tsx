@@ -23,6 +23,8 @@ export function PackageBookingSection({
   const { user, isPending } = useAuthSession()
   const [dialogOpen, setDialogOpen] = useState(false)
   const manager = cateringPackage.manager
+  const packageBookingHref = `/packages/${encodeURIComponent(cateringPackage.id)}#booking-options`
+  const loginHref = `${routes.login}?callbackUrl=${encodeURIComponent(packageBookingHref)}`
 
   return (
     <section
@@ -65,7 +67,7 @@ export function PackageBookingSection({
                   Booking requests are available to customer accounts.
                 </p>
               ) : (
-                <ActionLink href={routes.login} size="lg">
+                <ActionLink href={loginHref} size="lg">
                   Sign in to book
                   <ArrowRight aria-hidden="true" className="size-4" />
                 </ActionLink>

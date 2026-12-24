@@ -76,6 +76,8 @@ export interface LoginFormProps {
   googleEnabled: boolean
   /** Safe, pre-mapped message shown when an OAuth callback returns with an error. */
   initialError?: string | null
+  /** Validated internal path to return to after sign-in (e.g. a package page). */
+  callbackUrl?: string | null
 }
 
 /**
@@ -84,7 +86,11 @@ export interface LoginFormProps {
  * shows loading and error states, and redirects to the destination for the
  * authenticated user's role.
  */
-export function LoginForm({ googleEnabled, initialError }: LoginFormProps) {
+export function LoginForm({
+  googleEnabled,
+  initialError,
+  callbackUrl,
+}: LoginFormProps) {
   const router = useRouter()
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
@@ -194,9 +200,9 @@ export function LoginForm({ googleEnabled, initialError }: LoginFormProps) {
 
       persistRememberedEmail(normalizedEmail, rememberMe)
 
-      // The destination is derived from the server-issued role via a fixed
-      // internal map, so user-controlled input can never redirect off-site.
-      const destination = getRoleHomePath(data.user.role)
+      // The fallback destination is derived from the server-issued role via a
+      // fixed internal map; an explicit callbackUrl is validated on the server.
+      const destination = callbackUrl ?? getRoleHomePath(data.user.role)
       router.replace(destination)
       // Keep the loading state active while the route transition completes.
     } catch (error) {
@@ -216,11 +222,14 @@ export function LoginForm({ googleEnabled, initialError }: LoginFormProps) {
       // After Google completes, BetterAuth returns to /login with a real
       // session; the server page then redirects by role. Failures come back
       // to /login?error=… and are mapped to a safe message.
+      const returnToPackage = callbackUrl
+        ? `${window.location.origin}${callbackUrl}`
+        : routes.login
       const { data, error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: routes.login,
+        callbackURL: returnToPackage,
         newUserCallbackURL: routes.login,
-        errorCallbackURL: `${routes.login}?error=google`,
+        errorCallbackURL: `${routes.login}?error=google${callbackUrl ? `&callbackUrl=${encodeURIComponent(callbackUrl)}` : ""}`,
       })
 
       if (error) {

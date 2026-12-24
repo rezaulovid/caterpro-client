@@ -6,7 +6,7 @@ import { LoginForm } from "@/components/auth/LoginForm"
 import { loginContent } from "@/constants/auth"
 import { isGoogleAuthConfigured } from "@/lib/auth-providers"
 import { getGoogleSignInErrorMessage } from "@/lib/auth-errors"
-import { getRoleHomePath } from "@/lib/auth-roles"
+import { getRoleHomePath, getSafePostLoginDestination } from "@/lib/auth-roles"
 import { getExistingSession } from "@/lib/auth-session"
 
 // Rendered per request: the page reads the visitor's session and provider config.
@@ -32,9 +32,15 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     searchParams,
   ])
 
-  // Already signed in: send the visitor straight to the area for their role.
+  const callbackParam = Array.isArray(params.callbackUrl)
+    ? params.callbackUrl[0]
+    : params.callbackUrl
+  const postLoginDestination = getSafePostLoginDestination(callbackParam)
+
+  // Already signed in: return to the selected package when coming from its
+  // booking section, otherwise send the visitor to the area for their role.
   if (session?.user) {
-    redirect(getRoleHomePath(session.user.role))
+    redirect(postLoginDestination ?? getRoleHomePath(session.user.role))
   }
 
   // Any `?error=` on this route comes from the Google OAuth callback. Only a
@@ -58,6 +64,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       <LoginForm
         googleEnabled={isGoogleAuthConfigured()}
         initialError={initialError}
+        callbackUrl={postLoginDestination}
       />
     </AuthPageShell>
   )

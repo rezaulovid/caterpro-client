@@ -46,3 +46,17 @@ export function normalizeUserRole(role: unknown): UserRole {
 export function getRoleHomePath(role: unknown): string {
   return roleHomeRoutes[normalizeUserRole(role)] ?? routes.dashboard
 }
+
+/**
+ * Validates an optional post-login return path to a package's booking section.
+ * Only fixed internal package detail paths are accepted so a user-supplied
+ * `callbackUrl` can never become an open redirect.
+ */
+export function getSafePostLoginDestination(value: unknown): string | null {
+  if (typeof value !== "string") return null
+
+  const trimmed = value.trim()
+  return /^\/packages\/[a-f0-9]{24}(?:#booking-options)?$/i.test(trimmed)
+    ? trimmed
+    : null
+}

@@ -1,5 +1,6 @@
 import { UtensilsCrossed } from "lucide-react"
 
+import { ServiceImage } from "@/components/catering-services/ServiceImage"
 import { Container } from "@/components/shared/Container"
 import { SectionHeading } from "@/components/shared/SectionHeading"
 import type { CustomerPackage } from "@/types/customer"
@@ -53,15 +54,25 @@ export function PackageMenuList({ cateringPackage }: PackageMenuListProps) {
                   {items.map((item) => (
                     <li
                       key={item.id}
-                      className="border-t border-brand-border/70 pt-3 first:border-0 first:pt-0"
+                      className="flex items-start gap-3 border-t border-brand-border/70 pt-3 first:border-0 first:pt-0"
                     >
-                      <p className="text-sm font-semibold text-brand-ink">
-                        {item.name}
-                      </p>
-                      {item.description ? (
-                        <p className="mt-1 text-xs leading-relaxed text-brand-muted">
-                          {item.description}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-brand-ink">
+                          {item.name}
                         </p>
+                        {item.description ? (
+                          <p className="mt-1 text-xs leading-relaxed text-brand-muted">
+                            {item.description}
+                          </p>
+                        ) : null}
+                      </div>
+                      {item.image ? (
+                        <ServiceImage
+                          src={item.image}
+                          alt={item.name}
+                          sizes="72px"
+                          className="size-16 shrink-0 rounded-lg border border-brand-border"
+                        />
                       ) : null}
                     </li>
                   ))}

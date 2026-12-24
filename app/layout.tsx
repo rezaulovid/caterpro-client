@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Inter, Playfair_Display } from "next/font/google"
 
 import "./globals.css"
+import { CaterProAssistant } from "@/components/assistant/CaterProAssistant"
 import { ThemeProvider } from "@/components/theme-provider"
 import { siteConfig } from "@/constants/navigation"
 import { cn } from "@/lib/utils"
@@ -39,7 +40,10 @@ export default function RootLayout({
       className={cn("antialiased", inter.variable, playfair.variable)}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <CaterProAssistant />
+        </ThemeProvider>
       </body>
     </html>
   )
