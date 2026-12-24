@@ -27,7 +27,10 @@ export class ApiError extends Error {
 
 /** Reads the configured API origin, or `null` when the backend is not connected. */
 export function getApiBaseUrl(): string | null {
-  const raw = process.env.API_BASE_URL
+  // Server-only API_BASE_URL is preferred; NEXT_PUBLIC_API_URL is accepted as a
+  // fallback because the client env in this project defines it (and the customer
+  // API proxy uses the same resolution order).
+  const raw = process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_URL
   if (!raw) return null
 
   const trimmed = raw.trim().replace(/\/+$/, "")

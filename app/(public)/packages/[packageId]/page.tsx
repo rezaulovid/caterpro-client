@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowLeft, TriangleAlert } from "lucide-react"
+import { ArrowLeft, RotateCcw, TriangleAlert } from "lucide-react"
 
 import { PackageBookingSection } from "@/components/package-details/PackageBookingSection"
 import { PackageDetailsHero } from "@/components/package-details/PackageDetailsHero"
@@ -26,7 +26,13 @@ interface PackageDetailsPageProps {
   params: Promise<{ packageId: string }>
 }
 
-function PackageLoadError({ message }: { message: string }) {
+function PackageLoadError({
+  message,
+  retryHref,
+}: {
+  message: string
+  retryHref: string
+}) {
   return (
     <Container className="py-16 sm:py-24">
       <div
@@ -44,17 +50,18 @@ function PackageLoadError({ message }: { message: string }) {
         </p>
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link
-            href="/"
+            href={retryHref}
             className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand-green px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-green-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
+          >
+            <RotateCcw aria-hidden="true" className="size-4" />
+            Try again
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-brand-green/30 px-5 text-sm font-semibold text-brand-green transition-colors hover:bg-brand-green/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
           >
             <ArrowLeft aria-hidden="true" className="size-4" />
             Return to CaterPro
-          </Link>
-          <Link
-            href="/contact"
-            className="inline-flex h-10 items-center justify-center rounded-full border border-brand-green/30 px-5 text-sm font-semibold text-brand-green transition-colors hover:bg-brand-green/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
-          >
-            Contact Us
           </Link>
         </div>
       </div>
@@ -66,12 +73,14 @@ export default async function PackageDetailsPage({
   params,
 }: PackageDetailsPageProps) {
   const { packageId } = await params
+  const packagePath = `/packages/${encodeURIComponent(packageId)}`
+
   if (!/^[a-f0-9]{24}$/i.test(packageId)) notFound()
 
   const result = await getPublicPackageDetails(packageId)
   if (!result.ok) {
     if (result.notFound) notFound()
-    return <PackageLoadError message={result.error} />
+    return <PackageLoadError message={result.error} retryHref={packagePath} />
   }
 
   const cateringPackage = result.data
